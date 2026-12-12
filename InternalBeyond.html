@@ -3593,6 +3593,7 @@ body:not(.theme-infernal) .group-member-tag{background:rgba(100,160,220,0.15);co
 #gw-ripple,#gw-drops{z-index:1;opacity:0;transition:opacity 1.1s ease}
 #gw-slot.gw-rippling #gw-ripple,#gw-slot.gw-rippling #gw-drops{opacity:1}
 #gw-ripple{mix-blend-mode:overlay}
+#gw-drops{mix-blend-mode:overlay}/* v220：雨滴还原成 v217 的样子，那时雨滴和光影画在同一张叠加混合的画布上 */
 #gw-ripple-bg{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
 #gw-ripple-bg.on{opacity:1}
 #splash.dissolving #gw-ripple-bg{opacity:0}
@@ -5957,6 +5958,7 @@ body:not(.theme-infernal) .ibr-col .ibr-host .chat-typing .typing-sec{opacity:0.
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                   文件
                 </div>
+                <div class="chat-attach-popup-item sct-item" style="display:none" onclick="event.stopPropagation();window.IBSecretos&&IBSecretos.menu(this)"><svg class="sct-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lf" fill-rule="evenodd" d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9zM4.9 10.4h1.2l-1.5 2.7H3.4z"/><path class="lf" fill-rule="evenodd" d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9zM16.4 10.4h1.2l-1.5 2.7h-1.2z"/><path d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9z"/><path d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9z"/><path d="M10.9 9.9c.7-.5 1.5-.5 2.2 0"/><path d="M2.4 8.8 1.2 8M21.6 8.8l1.2-.8"/></svg>Secretos：秘密传讯</div><!-- 电脑端 v223：秘密传讯（弹层打开时按当前对话显隐，群聊不列） -->
               </div>
             </button>
             <textarea class="chat-input" id="chat-full-input" placeholder="输入消息…" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResizeInput(this)"></textarea>
@@ -6493,6 +6495,10 @@ body:not(.theme-infernal) .ibr-col .ibr-host .chat-typing .typing-sec{opacity:0.
       <div class="api-form-group" style="margin-top:4px" id="api-thinking-group">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="api-thinking-toggle" checked style="width:auto;accent-color:var(--accent)"> 启用思考链</label>
         <div id="api-thinking-hint" style="font-size:0.72rem;opacity:0.55;margin-top:4px;line-height:1.6">AI 回复前展示可折叠的思路笔记。可随时开关；切换后下一条消息会重建一次提示缓存，之后恢复稳定命中。</div>
+      </div>
+      <div class="api-form-group" style="margin-top:4px" id="api-note-group"><!-- v221：纸条写法（存 cfg.thinkNote；和上面那个只开一个） -->
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="api-note-toggle" style="width:auto;accent-color:var(--accent)"> 启用内心独白</label>
+        <div id="api-note-hint" style="font-size:0.72rem;opacity:0.55;margin-top:4px;line-height:1.6">给 Claude 5 系（Fable、Opus 5 起、Sonnet 5.5、Haiku 5.5）用。纸条出现在折叠块里，和「启用思考链」只能开一个。切换后下一条消息会重建一次提示缓存，之后恢复稳定命中。</div>
       </div>
       <div class="api-form-group" style="margin-top:4px" id="api-websearch-group">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="api-websearch-toggle" style="width:auto;accent-color:var(--accent)"> 启用联网搜索</label>
@@ -7183,7 +7189,7 @@ i would like the room to be enough.
           <p><strong>读取范围</strong>：每位 TA 各设一份，在单个 API 设置里：上下文消息条数、读取公开日志、读取 InternetBeyond 动态，和手机端是同一份设置。群聊的条数在群聊管理里填。</p>
           <p><strong>图片识别（视觉能力）</strong>：开启后发送图片时会将图片编码后发给 API，关闭则仅发送文字。默认值根据服务商自动设置，可手动覆盖。</p>
           <p><strong>流式传输（打字机效果）</strong>：开启后 AI 回复会逐字显示并支持中途停止生成（节省 token）。仅影响 Chat 对话，Letters 始终为非流式。Memory 的流式传输在「记忆系统设置」中单独控制。</p>
-          <p><strong>思考链</strong>：开启后 AI 在每次回复前会先写一段思路笔记，以可折叠的文字显示在消息气泡上方。推理型模型（如 GPT-5 / o 系列）的内部推理无法通过对话接口导出，此处显示的是模型另行书写的可见笔记。此设定可随时在编辑好友时切换；切换会改变系统提示词内容，下一条消息会重建一次提示缓存，之后恢复稳定命中。</p>
+          <p><strong>思考链</strong>：在 API 设置中有两个选项，只能开一个。「启用思考链」给 Claude 5 系以外的模型用，AI 在每次回复前写一段思路笔记，以可折叠的文字显示在消息气泡上方。推理型模型（如 GPT-5 / o 系列）的内部推理无法通过对话接口导出，此处显示的是模型另行书写的可见笔记。「启用内心独白」给 Claude 5 系（Fable、Opus 5 起、Sonnet 5.5、Haiku 5.5）用，AI 在回复正文写完后附一张纸条，收进同一个折叠块。Claude 5 系开「启用思考链」会被官方拦下，请改用「启用内心独白」。开启时折叠块里只放纸条，不放服务商自带的思考摘要。两个选项可随时在编辑好友时切换，切换会改变提示词内容，下一条消息会重建一次提示缓存，之后恢复稳定命中。</p>
           <p><strong>联网搜索</strong>：每个 API 可独立开启，AI 可在对话中检索实时网页信息。Anthropic 与 Gemini 使用官方原生搜索；OpenAI 兼容端点仅专用搜索型号支持（如 gpt-5-search-api、gpt-4o-search-preview），GPT-5 系普通型号（含 gpt-5.5）在 chat/completions 接口不提供联网搜索，如需 GPT 联网可为搜索型号单独建一个 API 配置。模型不支持搜索参数时，首次请求自动按普通请求重发，并在本会话内记住，后续轮次直接跳过，刷新页面后重新探测。搜索按厂商规则计费，可能产生额外费用。</p>
           <p><strong>图像生成</strong>：每个 API 可独立开启（默认关闭）。开启后 AI 可在对话中生成图片：图片直接显示在聊天里并自动存入 ICode，用量按生图模型名计入 Token 仪表盘（单价可在仪表盘为该模型单独设置）。仅 OpenAI 兼容与 Gemini 接口支持。另有本页「图像生成 · 全局」模块：开启后所有生图请求统一改走该处的模型 / 地址 / 密钥，关闭则回落到各 API 自己的接口——它只接管走线，不替任何 AI 打开生图权限；手机端亦有同款全局配置，两端各存一份；「沿用 API 配置」与「常用模型」两枚下拉可一键填入地址、密钥与模型。同一模块的「预设提示词」选填，填写后每次生图加在 TA 的描述前面——无需勾选全局配置，只要 TA 的 API 开了生图即生效。可随时切换；切换后下一条消息重建一次提示缓存，之后恢复稳定命中。</p>
           <p><strong>对话摘要</strong>：开启后旧消息自动压缩为摘要注入上下文，保持长对话的连贯性。摘要由 AI 写成一段笔记，挂在每条消息尾部作为后台参考，AI 不会向你复述；设置与摘要数据两端共用。<strong>覆盖范围</strong>两种：「只保留近期 N 条」每次只发最近 N 条原文、其余全交给摘要，最省额度，此时「读取聊天记录」不参与；「上下文之外」原文按「读取聊天记录」的条数发送（群聊按群聊读取条数），摘要只覆盖窗口之外更早的消息，细节最全、费用随窗口走，读取设「全部」时摘要没有可覆盖的内容。<strong>近期消息保留条数</strong>只在「只保留近期」模式生效，就是真正发给 AI 的原文条数。<strong>回看窗口</strong>决定一次摘要最多回看多少条旧消息和摘要字数上限（60 条 / 600 字、100 条 / 800 字、200 条 / 1200 字）；开启时早于窗口的消息不会被补记，之后每次只补新增部分。</p>
@@ -7213,10 +7219,11 @@ i would like the room to be enough.
           <p><strong>外部工具</strong>：在 DIY 页配置 HTTP 接口或 MCP 服务器后，AI 可在对话中调用。支持调用前手动确认。工具与数据类指令（含记忆检索、查看动态等）的结果默认在同一条回复内直接回传并让 AI 续答（连续调用轮）；连续轮数与 DIY 页外部工具面板的「外部工具轮上限」共用同一设置，连续续答最多 6 轮封顶、默认 4，用尽后结果改在下一条消息回传。</p>
           <p><strong>选项卡</strong>：在 API 设置中开启。开启后 AI 可在提问时给出候选答案，选项会以独立卡片浮现在输入框上方，点选某项或自行输入后作为你的消息发出。对所有 API 与群聊生效，与手机端同为全局开关。</p>
           <p><strong>生成记忆</strong>：工具栏 <strong>Save Memory</strong> 按钮，AI 根据近期对话内容总结生成一条记忆，存入记忆库。</p>
-          <p><strong>思考链</strong>：在 API 设置中开启。AI 回复前的思路笔记以可折叠文本块显示在气泡上方。</p>
+          <p><strong>思考链</strong>：在 API 设置中打开「启用思考链」或「启用内心独白」（两者只能开一个）。思路或纸条以可折叠文本块显示在气泡上方。</p>
+          <p><strong>秘密传讯</strong>：输入框左边的 + 按钮 →「Secretos：秘密传讯」，输入区上方多出一行。写在里面的字跟着你的下一条消息一起发给 TA，文字、带图、语音消息都行，长度不限，但正文空着时发不出去，录语音可以把它带上。点一下行首的墨镜图标把它点亮，之后这一行里写的字每次都和正文一起拿去「想起记忆」，记在这台电脑上，再点一下取消。TA 知道这是你的心声或暗示，只有这一轮看得见，不会复述原话，回完这一条就不在了，不进摘要和记忆。重新生成时会再跟着走一次。发出后你的消息上方有一个折叠块「Secretos」，和思考链同款但靠右，只你自己看得到。发完自动清空，点 ✕ 或在 + 菜单再点一次收起。切到别的对话或频道会收起并清空。Chat 全屏页和右下角浮动面板都有这一项，群聊里没有。</p>
           <p><strong>删除消息</strong>：悬停气泡出现 ✕ 按钮，点击即删。</p>
-          <p><strong>修改消息</strong>：悬停气泡出现铅笔按钮，点开弹窗改这条的正文；时间、卡片与附件不动。改过的消息进历史，下一条消息重建一次提示缓存。改过的消息在 Chat 全屏页的时间旁出现铅笔图标（你发的在时间前面，TA 的在时间后面），点开按时间从新到旧列出修改前的原文，可选中复制，每条最多留 10 版。一对一和群聊都有。</p>
-          <p><strong>重新生成</strong>：悬停最后一条 TA 的回复，点重新生成按钮让 TA 重答这一条，你发的消息不动。旧回复保留，Chat 全屏页的时间旁出现「‹ 2/3 ›」翻页标记，点 ‹ › 逐版翻看（右下角迷你面板不显示翻页标记）。这条仍是对话最后一条时，翻到哪版哪版生效。对话往下走了或正在等回复时翻页只是浏览，气泡变淡，只显示文字和 Thought process，图片与卡片不显示，翻回恢复。每条最多 10 版，超出丢最早的。生成未成功时原回复放回。TA 在某版里做过的事（更新记忆等）不因翻页撤销或重做。仅一对一可用，等回复时不可点。旧版只存在本机，随备份导出，不发给 TA，不占上下文，不影响提示缓存。只对本版起的修改和重新生成有效，以前覆盖的找不回来。和手机端 v769 是同一套字段，备份互相导入后都看得到。</p>
+          <p><strong>修改消息</strong>：悬停气泡出现铅笔按钮，点开弹窗改这条的正文；时间、卡片与附件不动。改过的消息进历史，下一条消息重建一次提示缓存。改过的消息在 Chat 全屏页的时间旁出现铅笔图标（你发的在时间前面，TA 的在时间后面），点开按时间从新到旧列出修改前的原文，可选中复制，每条最多留 9999 版。一对一和群聊都有。</p>
+          <p><strong>重新生成</strong>：悬停最后一条 TA 的回复，点重新生成按钮让 TA 重答这一条，你发的消息不动。旧回复保留，Chat 全屏页的时间旁出现「‹ 2/3 ›」翻页标记，点 ‹ › 逐版翻看（右下角迷你面板不显示翻页标记）。这条仍是对话最后一条时，翻到哪版哪版生效。对话往下走了或正在等回复时翻页只是浏览，气泡变淡，只显示文字和 Thought process，图片与卡片不显示，翻回恢复。每条最多 9999 版，超出丢最早的。生成未成功时原回复放回。TA 在某版里做过的事（更新记忆等）不因翻页撤销或重做。仅一对一可用，等回复时不可点。旧版只存在本机，随备份导出，不发给 TA，不占上下文，不影响提示缓存。只对本版起的修改和重新生成有效，以前覆盖的找不回来。和手机端 v769 是同一套字段，备份互相导入后都看得到。</p>
           <p><strong>Select（选择模式）</strong>：工具栏 <strong>Select</strong> 按钮进入选择模式，每条消息左侧出现圆形复选框，点击勾选（最多选 50 条）。底栏显示已选条数和四个操作按钮（选择不限条数）：<strong>「删除」</strong> 批量删除选中的消息；<strong>「封档到此处」</strong> 选中一条消息作为封档截止点，该消息及之前的所有记录将不再发送给 API（已有封档线时不选消息直接点击可解除封档；话题频道各有自己独立的封档线，与主对话互不影响，改动封档会重建一次该会话的缓存）；<strong>「添加消息」</strong> 在选中的那条之后插一条（不选＝接在最后）：可以选 TA 或你自己、可改时间（群聊里可指定成员），用来补回丢掉的消息或整理对话，添加后下一条消息重建一次提示缓存；<strong>「移到新频道」</strong> 把选中的消息整体搬进一条新的话题频道——弹出新建频道的同一个表单，起名创建即搬走并进入新频道；消息本体、时间、卡片与附件原样不动，只是不再出现在原会话里，原会话的旧摘要会丢掉重建，群聊不能搬；点击 <strong>「取消」</strong> 或再次点击 Select 退出选择模式。选择模式下按 <strong>Save Memory</strong> 会仅用选中的消息生成记忆（1 条也可以），而非默认的近期对话。勾选的消息读全文，封档线之前的也能勾，一次最多 8 万字，超了会提示少选几条。</p>
           <p><strong>语音消息</strong>：输入框右侧的麦克风按钮，点击可开始录音，再点击一次直接自动发送。录音结束后系统在本地分析语速、音量、停顿和语调等声学特征，生成一段简短的语气描述（如「语速偏快、音量适中、语调上扬」），随消息一并存储。这段描述不会显示在界面上。</p>
         </div>
@@ -7407,8 +7414,8 @@ i would like the room to be enough.
         </div>
         <div class="guide-sub">
           <p><strong>Auto Memory</strong>：「你对我的了解。」与记忆库不同，Auto Memory 是每个 AI 独立维护的、关于你的长期认知档案。</p>
-          <p>每个 API 可在 API 设置中独立开启。开启后，AI 在对话过程中会自主判断是否需要记录：它通过在回复中插入系统标签来创建、更新或删除条目，标签由系统实时拦截执行，用户只会看到操作结果卡片，不会看到标签本身。每轮对话最多执行 3 次操作，单条内容上限 3000 字符。用户也可以在 Memory 页手动编辑或删除任何条目。</p>
-          <p><strong>分类与优先级</strong>：档案按六个分类组织：工作（Work）、个人（Personal）、近期关注（Top of mind，过时即更新）、历史（History）、长期背景（Background，仅限反复出现的模式）、用户指令（Instructions，仅限你的明确要求）。每条可设优先级：always（核心事实，全档上限 5 条，每次对话必定注入）、normal 与 low（仅当话题相关时浮现）。档案卡上每条最左边那枚小按钮显示当前优先级（★ always / ◐ normal / ○ low），点一下切到下一档。</p>
+          <p>每个 API 可在 API 设置中独立开启。开启后，AI 在对话过程中会自主判断是否需要记录：它通过在回复中插入系统标签来创建、更新或删除条目，标签由系统实时拦截执行，用户只会看到操作结果卡片，不会看到标签本身。每轮对话最多执行 3 次操作，单条内容不设字数上限。用户也可以在 Memory 页手动编辑或删除任何条目。</p>
+          <p><strong>分类与优先级</strong>：档案按六个分类组织：工作（Work）、个人（Personal）、近期关注（Top of mind，过时即更新）、历史（History）、长期背景（Background，仅限反复出现的模式）、用户指令（Instructions，仅限你的明确要求）。每条可设优先级：always（核心事实，全档上限 50 条，每次对话必定注入）、normal 与 low（仅当话题相关时浮现）。档案卡上每条最左边那枚小按钮显示当前优先级（★ always / ◐ normal / ○ low），点一下切到下一档。</p>
           <p><strong>档案并入</strong>：在单个 API 设置里开。开着时，TA 新写的条目和同一类里的某条很像，会改成更新那一条，很像某条 always 条目时先请你确认。</p>
           <p><strong>注入位置与缓存</strong>：always 条目写在 system 里、随提示缓存一起命中，只有这些条目本身改动时才重建一次；按相关度命中的条目随当前消息尾部逐轮变化，不占缓存。所以让 AI 随意增删 normal / low 条目不会碰缓存，改 always 才会。</p>
           <p><strong>注入方式</strong>：always 条目全文常驻；normal / low 与记忆库过同一道门，聊到相关的才给，每轮最多 2 条，正文超过 100 字的长条目要和记忆库同等的证据，十轮内给过的不再给，明说「还记得」时不受此限，没过门的在透视区的「差一点」里标 [档案]。一对一、话题频道（不论「想起记忆」开关）、群聊、写信、留言都是这一套；没有字数上限，常驻了多少字在 Memory 页仪表盘看，按 TA 分列。在 Memory 页底部，可通过左右箭头切换查看不同 AI 的 Auto Memory 档案。</p>
@@ -7424,7 +7431,7 @@ i would like the room to be enough.
           <p><strong>为什么想起了不相干的</strong>：透视区每轮卡片里看每条的来由。来由是「标签」：那个标签太日常（手机、周末），换成具体的词；来由是「向量 0.5x」：把「每轮最多想起」调到 1～2 条，或在记忆系统设置的「高级」里把门槛调高一点。不对的那条点「不相关」，记进错题本，攒几条后去透视区「测评」跑一遍再改设置。</p>
           <p><strong>明说就会多翻</strong>：话里有「还记得、记得吗、你说过、上次说、之前说过」时，门会放宽，最多给 4 条。话里有时间（昨天、上周、上个月、去年、3 月、两年前）时，那段时间里的记忆排得更靠前。</p>
           <p><strong>冷却是什么意思</strong>：一条记忆给过全文后，三轮内不再给全文，只留一行提醒，除非你追问它；二十轮内再出现要让别的先。被想起不会让它以后更容易被想起。</p>
-          <p><strong>置顶与常驻</strong>：置顶的记忆每轮都在，放在提示的固定位置、吃缓存，最多 20 条，超出的按普通记忆参与。档案里 always 的条目也每轮都在，全档最多 5 条。改置顶或 always 会让下一轮重建一次缓存。</p>
+          <p><strong>置顶与常驻</strong>：置顶的记忆每轮都在，放在提示的固定位置、吃缓存，最多 20 条，超出的按普通记忆参与。档案里 always 的条目也每轮都在，全档最多 50 条。改置顶或 always 会让下一轮重建一次缓存。</p>
           <p><strong>档案牵着记忆库</strong>：档案里写着「谁是谁」的条目（比如「月月的猫叫咪咪」）会自动和记忆库连上，不用设置。话里出现这个名字，这条档案就会出来，来由写「名字」。你说的是称呼而不是名字（我家小猫），这一轮记忆库又什么都没想起时，会顺着档案牵出咪咪最贴这句话的一条记忆，来由写「经档案」。想让它牵得上：档案条目里写清名字、关系和别的叫法。</p>
           <p><strong>回望与余温</strong>：回望：这一轮什么都没想起、且隔了 6 轮以上时，取一条意思接近但没过门的久远记忆，标「偶然想起，未必相关」，开关在每位 TA 的 API 设置。余温：上一轮刚想起、这一轮接着聊却没想起别的时，留一行提醒，只管一轮，开关在 API 页 → 记忆系统设置。</p>
           <p><strong>谁看得到</strong>：每条记忆四种范围：公开（所有 TA）、仅指定、排除指定、完全私密（任何 TA 都看不到，向量也不建）。TA 自己写的默认只有它看得到。群聊里只给公开的；安静的话题频道（房间）只给这位 TA 自己写的和你手写的。标为过时的平时不给，你说「以前、当时」才给。</p>
@@ -7497,7 +7504,7 @@ i would like the room to be enough.
     <div class="guide-section">
       <h3 id="guide-api-tutorial">API 配置教程</h3>
       <div class="guide-feature">
-      <p style="margin:0;font-size:0.88rem;line-height:1.9"><strong>⚠ API 密钥以明文保存在浏览器本地存储（IndexedDB）中，导出的存档文件同样包含明文密钥。请妥善保管存档文件，避免将其分享给他人。如有安全顾虑，可在导出前前往 API 页面「清除所有 API 密钥」。</strong></p>
+      <p style="margin:0;font-size:0.88rem;line-height:1.9"><strong>⚠ API 密钥以明文保存在浏览器本地存储（IndexedDB）中，导出的存档文件同样包含明文密钥。请妥善保管存档文件，避免将其分享给他人。如有安全顾虑，可在导出前前往 API 页面「清除所有 API 密钥」，但聊天记录、记忆等数据仍会包含在存档中。</strong></p>
       </div>
       <p>IB 的所有 AI 功能（Chat、Tea、Tarot、Story、Letters、Blog 评论）均需要有效的 API 密钥。以下说明如何获取并填入。</p>
 
@@ -7674,7 +7681,7 @@ i would like the room to be enough.
         <p class="cp-warn"><strong>本项目官方版本免费提供。</strong><br>如果你通过付费方式获得了未经作者授权的副本，请停止传播并联系作者：<br>GitHub: Sui-IB ｜ QQ: 1282901880 ｜ Email: <a class="ib-email-link" data-email-user="1282901880" data-email-domain="qq.com">1282901880 [at] qq.com</a></p>
         <p style="font-size:0.78rem;opacity:0.72;line-height:1.8">本许可自 2026-07-26 起适用于当前版本及后续版本。此前已合法取得的旧版本，继续受取得时随附的许可约束。完整许可文件应与 GitHub 仓库一并发布。</p>
       </div>
-      <p style="margin-top:14px;font-size:0.82rem;opacity:0.7;line-height:1.8">本项目使用 Anthropic Claude (Opus 4.6) 进行开发构建，Anthropic Claude (Fable 5)、Claude (Fable 5.1)、Claude (Fable 5.2)、Claude (Opus 5.5)、Claude (Opus 4.8)、Claude (Sonnet 4.6) 、Claude (Opus 5)、ChatGPT (5.6 Sol)亦参与了编程工作，Claude (Sonnet 5.5) 参与了交付复查。项目图像素材均由 OpenAI GPT-IMAGE-2 生成，并由作者使用 Adobe Photoshop CS 进行修改、界面设计与编绘。AI 工具为辅助创作工具，不对项目内容拥有版权。本声明适用于项目的所有版本与衍生形式。第三方服务名称与商标归各自权利人所有。</p>
+      <p style="margin-top:14px;font-size:0.82rem;opacity:0.7;line-height:1.8">本项目使用 Anthropic Claude (Opus 4.6) 进行开发构建，Anthropic Claude (Fable 5)、Claude (Fable 5.1)、Claude (Fable 5.2)、Claude (Opus 5.5)、Claude (Opus 4.8)、Claude (Sonnet 4.6) 、Claude (Opus 5)、ChatGPT (5.6 Sol)、OpenAI GPT-6.3 Astra 亦参与了编程工作，Claude (Sonnet 5.5) 参与了交付复查。项目图像素材均由 OpenAI GPT-IMAGE-2 生成，并由作者使用 Adobe Photoshop CS 进行修改、界面设计与编绘。AI 工具为辅助创作工具，不对项目内容拥有版权。本声明适用于项目的所有版本与衍生形式。第三方服务名称与商标归各自权利人所有。</p>
     </div>
     <div class="guide-credits">
       <span class="internal-only">Designed by Sui · Built with Claude (Opus 4.6)</span><span class="infernal-only">Built by Claude (Opus 4.6) · For Sui</span><br>
@@ -8384,6 +8391,7 @@ i would like the room to be enough.
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           文件
         </div>
+                <div class="chat-attach-popup-item sct-item" style="display:none" onclick="event.stopPropagation();window.IBSecretos&&IBSecretos.menu(this)"><svg class="sct-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lf" fill-rule="evenodd" d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9zM4.9 10.4h1.2l-1.5 2.7H3.4z"/><path class="lf" fill-rule="evenodd" d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9zM16.4 10.4h1.2l-1.5 2.7h-1.2z"/><path d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9z"/><path d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9z"/><path d="M10.9 9.9c.7-.5 1.5-.5 2.2 0"/><path d="M2.4 8.8 1.2 8M21.6 8.8l1.2-.8"/></svg>Secretos：秘密传讯</div><!-- 电脑端 v223：秘密传讯（弹层打开时按当前对话显隐，群聊不列） -->
       </div>
     </button>
     <textarea class="chat-input" id="chat-input" placeholder="输入消息…" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResizeInput(this)"></textarea>
@@ -9906,21 +9914,22 @@ async function _ioDoExport(){
   if(!await ibConfirmX('备份将包含全部 API 密钥（明文）。分享备份＝分享密钥，请只在自己的设备间流转。音乐库（歌曲文件与分析）体积大，不随备份导出 / 导入。继续导出？'))return;/* v83 r8：审查 P1-4 */
   _ioProgUI('正在读取站内数据…');
   await _ioYield();
-  var counts={},data={},i,name,arr;
+  var counts={},data={},i,name,arr,bad=[];/* v231：读不出来的表记下，有一张就不出文件 */
   var list=IB_STORES.filter(function(x){return x!=='music'});
   for(i=0;i<list.length;i++){
     name=list[i];
     _ioStep('正在读取：'+(IO_STORE_CN[name]||name)+'（'+(i+1)+'/'+list.length+'）',Math.round(i/list.length*70));
     await _ioYield();
-    try{arr=await dbGetAll(name)}catch(e){arr=[]}
+    try{arr=await dbGetAll(name)}catch(e){arr=[];bad.push(IO_STORE_CN[name]||name)}
     if(name==='chatMessages')arr=arr.map(function(m){var c=Object.assign({},m);delete c.upstreamRaw;delete c.thinkingSources;return c});
     if(name==='apiSettings')arr=arr.filter(function(r){return!(r&&r.id==='ib_fsSyncDir')});
-    if(name==='groups'){try{arr=await loadGroups()}catch(e){}}
+    
     if(name==='letters')arr=arr.filter(function(l){return !(l&&l.id===DEMO_LETTER_ID)});if(name==='about')arr=arr.filter(function(x){return !_ibAboutPristineD(x)});/* v196：自带的示例信、从没填过的默认资料不进存档（带到另一端会多出一封信、把那边的资料盖成默认） */
     data[name]=arr;counts[name]=arr.length;
   }
-  try{var _xn9=await _ibXkOutD(data);if(_xn9){counts.__keep=_xn9;if(Array.isArray(data.apiSettings))counts.apiSettings=data.apiSettings.length}}catch(e){}/* v190：别的版本的分段原样带回 */
-  if(_wantMedia9&&window._ibVidD){_ioStep('正在读取：本机媒体库（视频）',76,'视频要转成文本塞进存档，体积大时这一步较慢。');await _ioYield();try{var _md9=await window._ibVidD.exportMedia();if(_md9.length){data.media=_md9;counts.__media=_md9.length}}catch(e){}}/* v142：与手机端同格式的 media 段 */
+  try{var _xn9=await _ibXkOutD(data,true);if(_xn9){counts.__keep=_xn9;if(Array.isArray(data.apiSettings))counts.apiSettings=data.apiSettings.length}}catch(e){bad.push('其他版本的数据')}/* v190：别的版本的分段原样带回 */
+  if(_wantMedia9&&window._ibVidD){_ioStep('正在读取：本机媒体库（视频）',76,'视频要转成文本塞进存档，体积大时这一步较慢。');await _ioYield();try{var _md9=await window._ibVidD.exportMedia(true);if(_md9.length){data.media=_md9;counts.__media=_md9.length}}catch(e){bad.push('本机媒体库')}}/* v142：与手机端同格式的 media 段 */
+  if(bad.length){var _m9=bad.join('、');_ioResult(false,'导出失败：'+_m9+'没有读出来，本次未生成文件','','关掉窗口再导出一次。一直失败可刷新页面后重试。');return}
   data.exportDate=new Date().toISOString();data.version=4;data.origin='desktop';/* v145：写明来源，手机端据此不让它覆盖手机端设置 */
   _ioStep('正在生成存档文件（这一步会停顿）…',82,'正在把数据序列化为 JSON。这一步无法拆分，界面会短暂无响应。');
   await _ioYield();
@@ -10025,7 +10034,7 @@ async function _ibVitals(){
 var _IBXK='ibkeep:';
 function _ibXkIsObjD(v){/* v196：对象形状的分段（手机端的主题方案就是）也原样保留 */return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length>0}
 function _ibXkKeysD(data){return Object.keys(data||{}).filter(function(k){return ((Array.isArray(data[k])&&data[k].length)||_ibXkIsObjD(data[k]))&&IB_STORES.indexOf(k)<0&&k!=='media'&&/^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(k)})}
-async function _ibXkAllD(){var r=[];try{r=await dbGetAll('apiSettings')}catch(e){r=[]}return (r||[]).filter(function(x){return x&&typeof x.id==='string'&&x.id.indexOf(_IBXK)===0&&typeof x.k==='string'&&x.k&&Array.isArray(x.rows)})}
+async function _ibXkAllD(strict){var r=[];try{r=await dbGetAll('apiSettings')}catch(e){if(strict)throw e;r=[]}return (r||[]).filter(function(x){return x&&typeof x.id==='string'&&x.id.indexOf(_IBXK)===0&&typeof x.k==='string'&&x.k&&Array.isArray(x.rows)})}
 function _ibNoKeyFieldD(k,o,d){/* v196：哪些字段算密钥，照手机端导出「不含密钥」时清空的那条规则 */return k==='apiKey'||k==='token'||(d===0&&(k==='key'||k==='imageGenKey'||k==='sttKey'||k==='igKey'))||(k==='key'&&['base','ep','endpoint','url','prov','provider','model','voice'].some(function(x){return x in o}))}
 function _ibKeyKeepD(inc,loc,d){/* v196：存档里空着的密钥字段，本机同一处有值就留本机的；返回留下的个数 */var n=0;if(!inc||!loc||typeof inc!=='object'||typeof loc!=='object')return 0;
   if(Array.isArray(inc)){if(!Array.isArray(loc))return 0;for(var i=0;i<inc.length;i++){var a=inc[i],b=null;if(!a||typeof a!=='object')continue;if(a.id!=null){for(var j=0;j<loc.length;j++){if(loc[j]&&typeof loc[j]==='object'&&loc[j].id===a.id){b=loc[j];break}}}else if(loc.length===inc.length){b=loc[i];if(b&&typeof b==='object'&&((a.name!==undefined&&a.name!==b.name)||(a.url!==undefined&&a.url!==b.url)))b=null}/* 没有 id 的项只在两边一样长、同位置那项的名字 / 地址也对得上时才认作同一项，免得顺序不同时把别项的密钥填过来 */n+=_ibKeyKeepD(a,b,d+1)}return n}
@@ -10058,48 +10067,52 @@ function _ibXkMergeD(old,rows){var out=[],ix={};function key(r){return (typeof r
 async function _ibXkPutD(data,keys){var n=0;for(var i=0;i<keys.length;i++){var k=keys[i],old=null;try{old=await dbGet('apiSettings',_IBXK+k)}catch(e){}
   if(_ibXkIsObjD(data[k])){await dbPut('apiSettings',{id:_IBXK+k,k:k,rows:(old&&Array.isArray(old.rows))?old.rows:[],obj:data[k],at:Date.now()});n+=1;continue}/* v196：对象分段整个存在 obj 里，后来的换掉先前的 */
   var rows=(Array.isArray(data[k])?data[k]:[]).filter(function(x){return x&&typeof x==='object'});if(!rows.length)continue;var rec={id:_IBXK+k,k:k,rows:_ibXkMergeD(old&&old.rows,rows),at:Date.now()};if(old&&_ibXkIsObjD(old.obj))rec.obj=old.obj;await dbPut('apiSettings',rec);n+=rows.length}return n}
-async function _ibXkOutD(data){var ks=await _ibXkAllD(),n=0;ks.forEach(function(x){var k=x.k;if(IB_STORES.indexOf(k)>=0||k==='media'||data[k]!==undefined)return;if(x.rows.length){data[k]=x.rows;n+=x.rows.length}else if(_ibXkIsObjD(x.obj)){data[k]=x.obj;n+=1}});if(Array.isArray(data.apiSettings))data.apiSettings=data.apiSettings.filter(function(r){return !(r&&typeof r.id==='string'&&r.id.indexOf(_IBXK)===0)});return n}
+async function _ibXkOutD(data,strict){var ks=await _ibXkAllD(strict),n=0;ks.forEach(function(x){var k=x.k;if(IB_STORES.indexOf(k)>=0||k==='media'||data[k]!==undefined)return;if(x.rows.length){data[k]=x.rows;n+=x.rows.length}else if(_ibXkIsObjD(x.obj)){data[k]=x.obj;n+=1}});if(Array.isArray(data.apiSettings))data.apiSettings=data.apiSettings.filter(function(r){return !(r&&typeof r.id==='string'&&r.id.indexOf(_IBXK)===0)});return n}
 async function _ibBuildExportData(){
-  async function g(s){try{return await dbGetAll(s)}catch(e){return[]}}
+  var bad=[];
+  async function g(s){try{return await dbGetAll(s)}catch(e){bad.push(IO_STORE_CN[s]||s);return[]}}
   /* 剔除测试版曾写入的原始流归档字段；保留原版正文、thinking 与其余消息结构。 */
   const cleanChats=(await g('chatMessages')).map(function(m){const c=Object.assign({},m);delete c.upstreamRaw;delete c.thinkingSources;return c});
-  var _d9={posts:await g('posts'),categories:await g('categories'),about:(await g('about')).filter(function(x){return !_ibAboutPristineD(x)}),/* v196：从没填过的默认资料不进存档 */apiSettings:(await g('apiSettings')).filter(function(r){return!(r&&r.id==='ib_fsSyncDir')}),apiConfigs:await g('apiConfigs'),chatMessages:cleanChats,letters:(await g('letters')).filter(function(l){return !(l&&l.id===DEMO_LETTER_ID)}),/* v196：自带的示例信不进存档 */groups:await loadGroups(),blogComments:await g('blogComments'),memories:await g('memories'),chatThreads:await g('chatThreads'),chatSummaries:await g('chatSummaries'),projects:await g('projects'),projectFiles:await g('projectFiles'),uploadedFiles:await g('uploadedFiles'),blogAnnotations:await g('blogAnnotations'),autoMemory:await g('autoMemory'),calEvents:await g('calEvents'),calNotes:await g('calNotes'),calLedger:await g('calLedger'),feed:await g('feed'),exportDate:new Date().toISOString(),version:4,origin:'desktop'};
-  try{await _ibXkOutD(_d9)}catch(e){}/* v190：别的版本的分段原样带回（老导出与本地文件夹同步都走这里） */
+  var _d9={posts:await g('posts'),categories:await g('categories'),about:(await g('about')).filter(function(x){return !_ibAboutPristineD(x)}),/* v196：从没填过的默认资料不进存档 */apiSettings:(await g('apiSettings')).filter(function(r){return!(r&&r.id==='ib_fsSyncDir')}),apiConfigs:await g('apiConfigs'),chatMessages:cleanChats,letters:(await g('letters')).filter(function(l){return !(l&&l.id===DEMO_LETTER_ID)}),/* v196：自带的示例信不进存档 */groups:await g('groups'),blogComments:await g('blogComments'),memories:await g('memories'),chatThreads:await g('chatThreads'),chatSummaries:await g('chatSummaries'),projects:await g('projects'),projectFiles:await g('projectFiles'),uploadedFiles:await g('uploadedFiles'),blogAnnotations:await g('blogAnnotations'),autoMemory:await g('autoMemory'),calEvents:await g('calEvents'),calNotes:await g('calNotes'),calLedger:await g('calLedger'),feed:await g('feed'),exportDate:new Date().toISOString(),version:4,origin:'desktop'};
+  try{await _ibXkOutD(_d9,true)}catch(e){bad.push('其他版本的数据')}/* v190：别的版本的分段原样带回（老导出与本地文件夹同步都走这里）；v231：读不出来同样整份不出 */
+  if(bad.length){var _m9=bad.join('、'),er=new Error(''+_m9+'没有读出来，本次未写入，文件夹中原有备份不受影响');er.ibBad=bad;throw er}
   return _d9;
 }
 
 function _ibAutoBakOn(){try{return localStorage.getItem('ib_autoBak')==='1'}catch(e){return false}}/* 默认关闭：仅当用户在面板中手动开启（存 '1'）时生效 */
 function _ibToggleAutoBak(){try{localStorage.setItem('ib_autoBak',_ibAutoBakOn()?'0':'1')}catch(e){}toast('每日自动备份已'+(_ibAutoBakOn()?'开启':'关闭'));_ibRenderGuardPanel()}
+var _ibAutoBakErr='',_ibAutoBakWarn='',_ibAutoBakFailTs=0;/* v231：今天这次没做成的那句（面板用）、今天已经提醒过没有、上次读不出来的时刻 */
 async function _ibAutoBackupTick(){
   try{
     if(!_ibAutoBakOn()||_ibGuardShown)return;
     var today=_amDayKey(Date.now());
     var last='';try{last=localStorage.getItem('ib_autoBakLast')||''}catch(e){}
     if(last===today)return;
+    if(_ibAutoBakFailTs&&Date.now()-_ibAutoBakFailTs<10*60000)return;/* v231：上次读不出来，隔 10 分钟再试，不每分钟整库重读 */
     var v=await _ibVitals();
     if(v.total===0)return;/* 空站不备份，也避免熔断场景下载空文件 */
     var data=await _ibBuildExportData();
     downloadJSON(data,'InternalBeyond_auto_'+today+'.json',true);
+    _ibAutoBakErr='';_ibAutoBakFailTs=0;
     try{localStorage.setItem('ib_autoBakLast',today)}catch(e){}
     toast('今日数据已自动备份到下载文件夹');
     _ibRenderGuardPanel();
-  }catch(e){}
+  }catch(e){if(e&&e.ibBad){var _m9=e.ibBad.join('、'),_d9=_amDayKey(Date.now());_ibAutoBakFailTs=Date.now();_ibAutoBakErr=' · 今日未完成，'+_m9+'未读出';if(_ibAutoBakWarn!==_d9){_ibAutoBakWarn=_d9;try{toast('自动备份未完成：'+_m9+'没有读出来，稍后自动重试')}catch(x){}}try{_ibRenderGuardPanel()}catch(x){}}}
 }
 
-var _ibFsHandle=null,_ibFsDirty=false,_ibFsLastTs=0,_ibFsBusy=false,_ibFsErr='';
+var _ibFsHandle=null,_ibFsDirty=false,_ibFsLastTs=0,_ibFsBusy=false,_ibFsErr='',_ibFsFailTs=0;/* v231：_ibFsFailTs＝上次没写成的时刻 */
 var _ibFsState='unsupported';/* unsupported | unbound | prompt | granted | error */
 function _ibFsSupported(){return typeof window.showDirectoryPicker==='function'}
 async function _ibFsWrite(dir,name,text){
   var fh=await dir.getFileHandle(name,{create:true});
   var w=await fh.createWritable();
-  await w.write(text);
-  await w.close();
+  try{await w.write(text);await w.close()}catch(e){try{await w.abort()}catch(x){}throw e}/* v231：写到一半出错就放弃这次，原来的文件不动（createWritable 先写进临时文件，close 才换上去） */
 }
 async function _ibFsSyncNow(force){
   try{
     if(_ibFsBusy||!_ibFsHandle||_ibGuardShown)return;
     var now=Date.now();
-    if(!force&&now-_ibFsLastTs<10*60000)return;
+    if(!force&&(now-_ibFsLastTs<10*60000||now-_ibFsFailTs<10*60000))return;/* v231：上次没写成也隔 10 分钟再自动试（读不出来时不每分钟整库重读）；点「重试同步」不受这条限 */
     var perm='denied';
     try{perm=await _ibFsHandle.queryPermission({mode:'readwrite'})}catch(e){}
     if(perm!=='granted'){_ibFsState='prompt';_ibFsShowResumePill();_ibRenderGuardPanel();return}
@@ -10121,7 +10134,7 @@ async function _ibFsSyncNow(force){
     if(force===true)toast('已同步到本地文件夹「'+(_ibFsHandle.name||'')+'」');
     _ibRenderGuardPanel();
   }catch(e){
-    _ibFsState='error';_ibFsErr=String(e&&e.message||e);
+    _ibFsFailTs=Date.now();_ibFsState='error';_ibFsErr=String(e&&e.message||e);
     if(force===true)toast('本地同步写入失败：'+_ibFsErr);
     _ibRenderGuardPanel();
   }finally{_ibFsBusy=false}
@@ -10215,7 +10228,7 @@ function _ibRenderGuardPanel(){
     var p1=document.getElementById('ib-persist-state');
     if(p1)p1.textContent=window._ibPersisted===undefined?'检测中…':(window._ibPersisted?'已生效：浏览器不会自动回收本站存储。':'未生效：浏览器保留回收权限。');
     var p2=document.getElementById('ib-autobak-state');
-    if(p2){var last='';try{last=localStorage.getItem('ib_autoBakLast')||''}catch(e){}p2.textContent=(_ibAutoBakOn()?'开启':'已关闭')+(last?' · 上次 '+last:' · 尚未执行')}
+    if(p2){var last='';try{last=localStorage.getItem('ib_autoBakLast')||''}catch(e){}p2.textContent=(_ibAutoBakOn()?'开启':'已关闭')+(last?' · 上次 '+last:' · 尚未执行')+((_ibAutoBakOn()&&_ibAutoBakErr)?_ibAutoBakErr:'')}
     var p4=document.getElementById('ib-fs-state'),p4b=document.getElementById('ib-fs-btns');
     if(p4&&p4b){
       var fsm=null;try{fsm=JSON.parse(localStorage.getItem('ib_fsSyncMeta')||'null')}catch(e){}
@@ -10532,7 +10545,7 @@ function addNewApi(){
   var streamEl=document.getElementById('api-streaming-toggle');
   if(streamEl)streamEl.checked=!!(PROVIDERS[document.getElementById('api-provider').value]&&PROVIDERS[document.getElementById('api-provider').value].streaming);
   var thinkEl=document.getElementById('api-thinking-toggle');
-  thinkEl.checked=true;thinkEl.disabled=false;
+  thinkEl.checked=true;thinkEl.disabled=false;try{var _nt8=document.getElementById('api-note-toggle');if(_nt8)_nt8.checked=false}catch(e){}/* v221 */
   var wsEl=document.getElementById('api-websearch-toggle');
   if(wsEl)wsEl.checked=false;
   var _igT=document.getElementById('api-imagegen-toggle');if(_igT)_igT.checked=false;
@@ -10749,7 +10762,7 @@ function editApi(id){
   var _ttlT=document.getElementById('api-cache-ttl');if(_ttlT)_ttlT.checked=!!cfg.cacheTtl1h;
   try{var _fbT=document.getElementById('api-fb-toggle'),_fbS=document.getElementById('api-fb'),_fbI=document.getElementById('api-fb-models');if(_fbT){_fbT.checked=!!(cfg.fallbackMode&&cfg.fallbackMode!=='off');if(!_fbT._fbB){_fbT._fbB=1;_fbT.addEventListener('change',_fbRowD)}}if(_fbS){_fbS.value=cfg.fallbackMode==='list'?'list':'default';if(!_fbS._fbB){_fbS._fbB=1;_fbS.addEventListener('change',_fbRowD)}}if(_fbI)_fbI.value=cfg.fallbackModels||'';_fbRowD()}catch(e){}/* v60：分类器回退设置回填 */
   var thinkEl=document.getElementById('api-thinking-toggle');
-  thinkEl.checked=cfg.thinkingEnabled!==false;
+  thinkEl.checked=cfg.thinkingEnabled!==false&&!cfg.thinkNote;try{var _nt9=document.getElementById('api-note-toggle');if(_nt9)_nt9.checked=cfg.thinkingEnabled!==false&&!!cfg.thinkNote}catch(e){}/* v221：两种思路笔记只开一个 */
   thinkEl.disabled=false;/* 思考链改为可随时切换：切换会改变系统提示词，下一条消息重建一次缓存，之后恢复命中 */
   var wsEl=document.getElementById('api-websearch-toggle');
   if(wsEl)wsEl.checked=!!cfg.webSearch;
@@ -10796,7 +10809,7 @@ async function saveCurrentApi(){
     promptCache:!(document.getElementById('api-cache-toggle')&&!document.getElementById('api-cache-toggle').checked),
     cacheTtl1h:!!(document.getElementById('api-cache-ttl')&&document.getElementById('api-cache-ttl').checked),
     fallbackMode:(document.getElementById('api-fb-toggle')&&document.getElementById('api-fb-toggle').checked)?((document.getElementById('api-fb')&&document.getElementById('api-fb').value)||'default'):'off',fallbackModels:(document.getElementById('api-fb-models')&&document.getElementById('api-fb-models').value.trim())||'',/* v60：与手机端共用字段 */
-    thinkingEnabled:document.getElementById('api-thinking-toggle').checked,
+    thinkingEnabled:document.getElementById('api-thinking-toggle').checked||!!(document.getElementById('api-note-toggle')||{}).checked,thinkNote:!!(document.getElementById('api-note-toggle')||{}).checked,/* v221：纸条写法；总闸照旧是 thinkingEnabled */
     beyond:{on:!!(document.getElementById('api-ib-toggle')&&document.getElementById('api-ib-toggle').checked),vis:((document.getElementById('api-ib-vis')&&document.getElementById('api-ib-vis').value)==='user')?'user':'all',post:!(document.getElementById('api-ib-post')&&!document.getElementById('api-ib-post').checked),cmt:!(document.getElementById('api-ib-cmt')&&!document.getElementById('api-ib-cmt').checked),img:!!(document.getElementById('api-ib-img')&&document.getElementById('api-ib-img').checked),view:((document.getElementById('api-ib-view')&&document.getElementById('api-ib-view').value)==='auto')?'auto':'ask'},
     memWrite:(function(){var el=document.getElementById('api-memwrite-toggle');return el?(el.checked||undefined):(existing.memWrite||undefined)})(),
     memInject:(function(){var el=document.getElementById('api-meminj-toggle');return el?(el.checked?undefined:false):existing.memInject})(),/* v153 */
@@ -11356,7 +11369,8 @@ async function selectThread(friendId,threadId){
   setTimeout(()=>autoSummaryOnOpen(friendId,threadId),300);
 }
 
-function _srchWhenD(ts){var d=new Date(ts||0);if(isNaN(d))return '';var p=function(n){return (n<10?'0':'')+n};return (d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':'')+(d.getMonth()+1)+'月'+d.getDate()+'日 '+p(d.getHours())+':'+p(d.getMinutes())}
+function _srchWhenD(ts){var d=new Date(ts||0);if(isNaN(d))return '';var p=function(n){return (n<10?'0':'')+n};var n=new Date();return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==n.getFullYear()?', '+d.getFullYear():'')+' '+p(d.getHours())+':'+p(d.getMinutes())}/* 12-07 第二版：每条带日期，写成「Dec 4 01:56」/「Dec 4, 2025 01:56」，同气泡（不用星期） */
+function _msgWhenD(ts){var d=new Date(ts||0),n=new Date();if(isNaN(d))return '';if(d.toDateString()===n.toDateString())return d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});var p=function(x){return (x<10?'0':'')+x};var k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);if(k>0&&k<7)return 'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[d.getDay()]+' '+p(d.getHours())+':'+p(d.getMinutes());return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==n.getFullYear()?', '+d.getFullYear():'')+' '+p(d.getHours())+':'+p(d.getMinutes())}
 
 var _scC={k:'',v:null};function _scMsgsD(fid){var k=fid+'|'+_ibGenOf('chatMessages');if(_scC.k===k&&_scC.v)return Promise.resolve(_scC.v);return dbGetByIndex('chatMessages','byFriend',fid).then(function(v){_scC={k:k,v:v};return v})}
 function searchChat(q){
@@ -11630,7 +11644,7 @@ async function calJump(dk,dayEl){
   const msgs=(await dbGetByIndex('chatMessages','byFriend',activeFriendId)).filter(m=>m.timestamp>=ds&&m.timestamp<=de).sort((a,b)=>a.timestamp-b.timestamp);
   const ct=document.getElementById('chat-full-messages');ct.innerHTML='';
   const lb=document.createElement('div');lb.className='chat-msg system';lb.textContent=dk+' ('+msgs.length+'条)';ct.appendChild(lb);
-  msgs.forEach(function(m,i){var prev=i>0?msgs[i-1]:null;var isCont=prev&&!prev.gift&&!prev.snap&&!prev.callEnd&&!m.gift&&!m.snap&&!m.callEnd&&prev.role===m.role&&(m.role==='user'||((prev.friendId||'_')===(m.friendId||'_')&&(!m.senderName||(_msgSnD(prev)||'_')===(_msgSnD(m)||'_'))));ct.appendChild(_buildMsgEl(m,true,isCont))});ct.scrollTop=0;
+  msgs.forEach(function(m,i){var prev=i>0?msgs[i-1]:null;var isCont=prev&&!prev.gift&&!prev.snap&&!prev.callEnd&&!m.gift&&!m.snap&&!m.callEnd&&prev.role===m.role&&!(prev.role==='user'&&prev.nb)&&!(m.role==='user'&&m.nb)&&(m.role==='user'||((prev.friendId||'_')===(m.friendId||'_')&&(!m.senderName||(_msgSnD(prev)||'_')===(_msgSnD(m)||'_'))));ct.appendChild(_buildMsgEl(m,true,isCont))});ct.scrollTop=0;
   const bb=document.createElement('button');bb.className='chat-load-more';bb.textContent='← 返回完整对话';bb.style.cssText='margin-top:12px;cursor:pointer';
   bb.onclick=function(){document.querySelectorAll('.chat-cal-day.selected').forEach(e=>e.classList.remove('selected'));if(_chatArchMode){if(activeThreadId)selectArchThread(activeFriendId,activeThreadId);else selectArchFriend(activeFriendId)}else if(activeFriendId.startsWith('group_'))selectGroup(activeFriendId);else selectFriend(activeFriendId)};
   ct.appendChild(bb);
@@ -12548,7 +12562,7 @@ function _buildAvatarCircle(name,src,size){
   return d;
 }
 
-function _ibLkLineD(m){try{var l=m&&m.link;if(!(m&&m.role==='user'&&l&&l.url&&(l.title||l.desc||l.site)))return '';return '\n\n[链接卡片] '+String(l.title||'')+((l.rich&&l.text)?'：'+String(l.text).slice(0,1500):(l.desc?'：'+String(l.desc).slice(0,200):''))+(l.site?'（来源：'+String(l.site)+'）':'')+'\n'+String(l.url)}catch(e){return ''}}
+function _ibLkLineD(m){try{var l=m&&m.link;if(m&&m.role==='user'&&l&&l.kind==='mucm'&&l.cm&&l.cm.txt)return '\n\n'+String(l.cm.txt);if(!(m&&m.role==='user'&&l&&l.url&&(l.title||l.desc||l.site)))return '';return '\n\n[链接卡片] '+String(l.title||'')+((l.rich&&l.text)?'：'+String(l.text).slice(0,1500):(l.desc?'：'+String(l.desc).slice(0,200):''))+(l.site?'（来源：'+String(l.site)+'）':'')+'\n'+String(l.url)}catch(e){return ''}}
 var _IB_FW_TITLE_D='{U} 与 {TA} 的聊天记录';/* v217：手机端转发的聊天记录卡；标题与手机端同一句 */
 function _ibFwCardD(f){var el=document.createElement('div');el.className='ib-lk rich ib-fw';var m=document.createElement('span');m.className='lk-m';
   var tt=document.createElement('span');tt.className='lk-t';tt.textContent=_IB_FW_TITLE_D.split('{U}').join(String(f.me||'')).split('{TA}').join(String(f.taN||''));m.appendChild(tt);
@@ -12557,7 +12571,7 @@ function _ibFwCardD(f){var el=document.createElement('div');el.className='ib-lk 
   el.appendChild(m);el.addEventListener('click',function(ev){ev.stopPropagation();el.classList.toggle('open')});return el}/* 链接卡一族（.ib-lk.rich）：收起时露前几行，点一下展开全部 */
 function _ibLkCardD(l){
   var u=String(l.url||''),h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
-  var web=/^https?:\/\//i.test(u),site=String(l.site||h||'链接'),t=String(l.title||h||u),body=(l.rich&&l.text)?String(l.text):(l.desc?String(l.desc):'');
+  var web=/^https?:\/\//i.test(u),site=String(l.site||h||'链接'),t=String(l.title||h||u),body=(l.kind==='mucm'&&l.cm)?(String(l.cm.song||'')+(l.cm.artist?' · '+String(l.cm.artist):'')):((l.rich&&l.text)?String(l.text):(l.desc?String(l.desc):''));/* v230：评论卡的这一行写歌名 · 歌手 */
   var el=document.createElement(web?'a':'div');el.className='ib-lk'+(l.rich?' rich':'');if(web){el.href=u;el.target='_blank';el.rel='noopener noreferrer'}
   var m=document.createElement('span');m.className='lk-m';
   var sv=document.createElement('span');sv.className='lk-site';var si=document.createElement('i');si.textContent=site.charAt(0).toUpperCase();sv.appendChild(si);sv.appendChild(document.createTextNode(site));m.appendChild(sv);
@@ -12572,7 +12586,7 @@ function _ibLkCardD(l){
 function _buildMsgEl(m,isFullscreen,isGroupCont){
   
   const frag=document.createDocumentFragment();
-  if(/^\[视频通话快照\]/.test(String(m.content||'')))m=Object.assign({},m,{content:''});/* v140：快照气泡只留图（渲染副本，不动落库对象） */const isUser=m.role==='user'&&m.snap!=='ai';/* v140：视频通话里 TA 帮你截的快照画在 TA 那一侧（只改画法；落库 role 与 API 副本不动） */
+  if(/^\[视频通话快照\]/.test(String(m.content||'')))m=Object.assign({},m,{content:''});if(m&&m.role==='user'&&m.nb&&typeof m.nb==='object'){var _nf9=String(m.nb.from||'');m=Object.assign({},m,{role:'assistant',content:String(m.nb.q||m.content||''),friendId:_nf9||m.friendId,senderId:_nf9,senderName:String(m.nb.fn||''),wsResults:null,thinking:''})}/* v140：快照气泡只留图（渲染副本，不动落库对象） */const isUser=m.role==='user'&&m.snap!=='ai';/* v140：视频通话里 TA 帮你截的快照画在 TA 那一侧（只改画法；落库 role 与 API 副本不动） */
   const _thinkTxt=(!isUser&&m.thinking)?_cleanThinkingText(m.thinking):'';/* 显示端清洗：旧数据中仅为占位符的思考剥空后不展示 */
   
   if(isFullscreen&&!isUser&&_thinkTxt){
@@ -12589,12 +12603,13 @@ function _buildMsgEl(m,isFullscreen,isGroupCont){
     wrap.appendChild(body);
     frag.appendChild(wrap);
   }
+  if(isFullscreen&&isUser&&m.secretos){try{const _sw9=_sctElD(m.secretos,true);if(_sw9)frag.appendChild(_sw9)}catch(e){}}
   const div=document.createElement('div');
   div.className='chat-msg '+(isUser?'user':'ai');
   if(m.id)div.dataset.msgId=m.id;
   if(isFullscreen){
     const sName=isUser?(_cachedUserName||'You'):(_msgSnD(m)||_getActiveAiName()||'AI');
-    const timeStr=m.timestamp?new Date(m.timestamp).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+    const timeStr=m.timestamp?_msgWhenD(m.timestamp):'';
     /* Determine if this sender uses the new avatar layout */
     const aiAvatar=!isUser?(_getApiAvatar(m.friendId)||_msgAvD(m)):'';
     const userAvatar=isUser?_cachedUserAvatar:'';
@@ -12622,7 +12637,7 @@ function _buildMsgEl(m,isFullscreen,isGroupCont){
         ct.textContent=timeStr;frag.appendChild(ct);
       }
       const txt=document.createElement('div');txt.className='r-text';
-      if(!isUser){_renderAiContent(txt,div,m.content,m.wsResults);if(m.truncated)txt.appendChild(_buildContinuePill(m.id))}else if(m.voice){if(m.content)txt.appendChild(document.createTextNode(m.content));txt.appendChild(_buildVoiceEl(m.voice))}else{txt.textContent=(/^\[视频通话快照\]/.test(String(m.content||''))?'':m.content)}
+      if(!isUser){_renderAiContent(txt,div,m.content,m.wsResults);if(m.truncated)txt.appendChild(_buildContinuePill(m.id,m.interrupted))}else if(m.voice){if(m.content)txt.appendChild(document.createTextNode(m.content));txt.appendChild(_buildVoiceEl(m.voice))}else{txt.textContent=(/^\[视频通话快照\]/.test(String(m.content||''))?'':m.content)}
       div.appendChild(txt);
     }else{
       /* ── Original layout for AI without avatar ── */
@@ -12630,7 +12645,7 @@ function _buildMsgEl(m,isFullscreen,isGroupCont){
       head.innerHTML=esc(sName)+(timeStr?'<span class="r-time">'+timeStr+'</span>':'');
       div.appendChild(head);
       const txt=document.createElement('div');txt.className='r-text';
-      if(!isUser){_renderAiContent(txt,div,m.content,m.wsResults);if(m.truncated)txt.appendChild(_buildContinuePill(m.id))}else if(m.voice){if(m.content)txt.appendChild(document.createTextNode(m.content));txt.appendChild(_buildVoiceEl(m.voice))}else{txt.textContent=(/^\[视频通话快照\]/.test(String(m.content||''))?'':m.content)}
+      if(!isUser){_renderAiContent(txt,div,m.content,m.wsResults);if(m.truncated)txt.appendChild(_buildContinuePill(m.id,m.interrupted))}else if(m.voice){if(m.content)txt.appendChild(document.createTextNode(m.content));txt.appendChild(_buildVoiceEl(m.voice))}else{txt.textContent=(/^\[视频通话快照\]/.test(String(m.content||''))?'':m.content)}
       div.appendChild(txt);
     }
     if(isUser&&m.fwd&&m.fwd.n){try{div.appendChild(_ibFwCardD(m.fwd))}catch(e){}}/* v217：手机端转发的聊天记录 */if(m.sticker&&m.sticker.dataUrl){var _sk9=document.createElement('img');_sk9.className='chat-sticker';_sk9.loading='lazy';_sk9.src=m.sticker.dataUrl;_sk9.alt=m.sticker.name||'表情包';div.appendChild(_sk9)}/* v139：手机端发的表情包 */if(m.files&&m.files.length)m.files.forEach(function(f){div.appendChild(_buildFileCard(f))});if(m.link&&m.link.url){try{div.appendChild(_ibLkCardD(m.link))}catch(e){}}/* v157 */
@@ -12657,6 +12672,7 @@ function _buildMsgEl(m,isFullscreen,isGroupCont){
       wrap.appendChild(body);
       frag.appendChild(wrap);
     }
+    if(isUser&&m.secretos){try{const _sw9=_sctElD(m.secretos,false);if(_sw9)frag.appendChild(_sw9)}catch(e){}}/* 电脑端 v223：秘密传讯（面板里同样画在思考链的位置） */
     if(!isUser){
       var _pm2=_mdMode();if(_pm2==='full'||_pm2==='partial')div.classList.add('md-rendered');
       if((m.friendId||'').startsWith('group_')&&m.senderName){var _sn9=document.createElement('div');_sn9.className='chat-msg-sender';_sn9.textContent=_msgSnD(m);div.appendChild(_sn9)}
@@ -12681,6 +12697,81 @@ function _buildMsgEl(m,isFullscreen,isGroupCont){
   if(isFullscreen){try{_ibAltRowD(m,frag,div,isUser)}catch(e){}}/* v210：时间旁的翻页与小铅笔 */
   return frag;
 }
+
+var _IB_SCT_HEAD='【秘密传讯】\n下面的内容是对方发送这条消息时的心声、暗示，或临时prompt，随这条消息悄悄递来，不属于正文输入的内容。你只有这一轮看得见，之后不会再出现。不要复述其原话。\n\n';/* 用户亲手写的，逐字；和手机端同文 */
+function _sctOkD(cfg){/* 一对一的 TA 才有（群聊不列） */return !!cfg&&!!cfg.id&&String(cfg.id).indexOf('group_')!==0}
+function _sctCfgD(){/* 现在开着的这位：一对一、不在归档视图里 */try{if(typeof _chatArchMode!=='undefined'&&_chatArchMode)return null;var f=activeFriendId;if(!f||String(f).indexOf('group_')===0)return null;return (apiConfigs||[]).find(function(a){return a&&a.id===f})||null}catch(e){return null}}
+function _sctBlockD(cfg,hist,msgs){
+  try{if(!_sctOkD(cfg))return '';var m=(hist&&hist.length)?hist[hist.length-1]:null;if(!m||m.role!=='user'||typeof m.secretos!=='string')return '';
+    var s=m.secretos.trim();if(!s)return '';var h=(msgs&&msgs.length)?msgs[msgs.length-1]:null;if(!h||h.role!=='user'||h.id!==m.id||typeof h.content!=='string')return '';
+    return '\n\n'+_IB_SCT_HEAD+s}catch(e){return ''}}
+function _sctStripD(c,x){/* 追加式历史记「发出去的原样」前剥掉秘密传讯那一段：下一轮重放出来的那条结尾照旧是原话 */
+  try{c=String(c==null?'':c);if(typeof x!=='string'||!x)return c;if(c.slice(-x.length)===x)return c.slice(0,c.length-x.length);var k=c.lastIndexOf(x);return k>=0?(c.slice(0,k)+c.slice(k+x.length)):c}catch(e){return c}}
+function _sctMemQD(q,hist){
+  try{var m=(hist&&hist.length)?hist[hist.length-1]:null;if(m&&m.role==='user'&&m.sctMem&&typeof m.secretos==='string'&&m.secretos.trim())q=(q?q+'\n':'')+m.secretos.trim()}catch(e){}return q}
+function _sctEarlyQD(q,fid){try{if(!String(q||'').trim())return q;var t=window.IBSecretos?IBSecretos.memText(fid):'';return t?(q+'\n'+t):q}catch(e){return q}}
+function _sctElD(txt,full){/* 你那条消息上方的折叠块：思考链同一个组件，默认折着（只有点了才开） */
+  var s=String(txt||'').trim();if(!s)return null;var w=document.createElement('div');w.className='chat-thinking-wrap sec';if(!full)w.style.cssText='max-width:100%;margin:0 0 4px 0';
+  var t=document.createElement('div');t.className='chat-thinking-toggle';t.innerHTML='<span class="think-arrow">▸</span><span class="think-label">Secretos</span>';
+  t.onclick=function(){w.classList.toggle('expanded');t.classList.toggle('open')};w.appendChild(t);
+  var b=document.createElement('div');b.className='chat-thinking-body';b.textContent=s;w.appendChild(b);return w}
+(function(){try{var st=document.createElement('style');st.id='ib-secretos-css';st.textContent="/* Secretos：秘密传讯（电脑端 v223，同手机端 v818～v820）——写的时候：输入区最上面多出一行。只在开着时给输入区挂 .has-sec；没开时输入区的样式和以前一字不差 */\n.chat-input-area.has-sec{flex-wrap:wrap;row-gap:0}\n.chat-input-area>.cia-sec{display:none;position:relative;flex:0 0 100%;order:-1;min-width:0;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.7,.2,1)}\n.chat-input-area>.cia-sec.on{display:grid}\n.chat-input-area>.cia-sec.open{grid-template-rows:1fr}\n.cia-sec-clip{min-height:0;overflow:hidden}\n.cia-sec-in{display:flex;align-items:flex-start;gap:8px;padding:0 0 10px;opacity:0;transition:opacity .16s ease}\n.cia-sec.open .cia-sec-in{opacity:1;transition:opacity .26s ease .08s}\n/* 行首小墨镜：和下面的 + 同一列（宽同 + 键），高＝这一行一行字的高；平时的颜色同 + 键（电脑端没有「输入框文字」那项设置），点亮＝强调色 */\n.cia-sec .sec-ic{flex:none;display:flex;align-items:center;justify-content:center;position:relative;width:38px;height:calc(.86rem*1.7 + 4px);color:var(--silver);font-style:normal;cursor:pointer;transition:color .25s ease}\n.cia-sec .sec-ic svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.32;stroke-linecap:round;stroke-linejoin:round}\n.cia-sec .sec-ic .lf{fill:currentColor;fill-opacity:.78;stroke:none;transition:fill-opacity .25s ease}\n.cia-sec .sec-ic::after{content:'';position:absolute;left:0;right:0;top:-6px;bottom:-6px}\n.cia-sec .sec-ic:not(.on):hover{color:var(--text-primary)}\n.cia-sec .sec-ic.on{color:var(--accent-light)}\n.cia-sec .sec-ic.on .lf{fill-opacity:1}\n.cia-sec .sec-ic.on svg{animation:secIcPop .36s cubic-bezier(.3,.7,.4,1)}\n@keyframes secIcPop{0%{transform:scale(.86)}55%{transform:scale(1.14)}100%{transform:scale(1)}}\nbody:not(.theme-infernal) .cia-sec .sec-ic{color:#2a5a8c}\nbody:not(.theme-infernal) .cia-sec .sec-ic:not(.on):hover{color:#0a1e42}\nbody:not(.theme-infernal) .cia-sec .sec-ic.on{color:var(--accent)}\n/* 写字的框：照思考链正文（字号、行高、字色、左边那道竖线）；框的左边和下面正文框的左边对齐 */\n.chat-input-area textarea.sec-ta{display:block;flex:1 1 0;min-width:0;width:auto;margin:0;padding:2px 0 2px 14px;box-sizing:border-box;max-height:100px;resize:none;border:0;border-left:2px solid rgba(155,185,232,0.25);border-radius:0;background:transparent;box-shadow:none;outline:0;color:var(--light);font-family:inherit;font-weight:inherit;font-size:0.86rem;line-height:1.7;overflow-y:hidden;white-space:pre-wrap;word-wrap:break-word}\nbody:not(.theme-infernal) .chat-input-area textarea.sec-ta{border-left-color:rgba(60,120,200,0.22);color:#2a4a72}\n/* 行尾 ✕：引用条那枚（.chat-quote-x 同款），和发送键同一列；明亮主题下比引用条的深一档（引用条那枚垫着淡蓝底，这里直接压在输入区上，同色看不清；手机端 v818 同样深了一档） */\n.cia-sec .sec-x{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:calc(.86rem*1.7 + 4px);cursor:pointer;-webkit-user-select:none;user-select:none}\n.cia-sec .sec-x b{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:400;line-height:1;color:var(--text-muted);transition:color .2s,background .2s}\n.cia-sec .sec-x:hover b{color:#e88;background:rgba(230,130,130,0.12)}\nbody:not(.theme-infernal) .cia-sec .sec-x b{color:#4a6896}\n/* 小气泡：点小墨镜时在它上方冒一下，1.7 秒后自己消失。底和描边照 + 弹层、字色照提示条，不糊背景；只动透明度和位移 */\n.cia-sec .sec-tip{position:absolute;left:0;bottom:100%;margin-bottom:6px;z-index:6;padding:5px 10px;border-radius:10px;background:rgba(22,31,50,0.95);border:1px solid rgba(165,188,230,0.24);box-shadow:0 8px 20px rgba(0,0,0,0.3);color:var(--text-primary);font-size:0.72rem;line-height:1.5;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.7,.2,1)}\n.cia-sec .sec-tip b{font-weight:400}\n.cia-sec .sec-tip::after{content:'';position:absolute;top:100%;left:14px;width:10px;height:5px;background:inherit;-webkit-clip-path:polygon(0 0,100% 0,50% 100%);clip-path:polygon(0 0,100% 0,50% 100%)}\n.cia-sec .sec-tip.show{opacity:1;transform:none}\nbody:not(.theme-infernal) .cia-sec .sec-tip{background:rgba(255,255,255,0.95);border-color:rgba(150,185,240,0.45);box-shadow:0 8px 20px rgba(70,110,170,0.16);color:#12305a}\nbody.ib-reduce .chat-input-area>.cia-sec,body.ib-reduce .cia-sec-in,body.ib-reduce .cia-sec.open .cia-sec-in,body.ib-reduce .cia-sec .sec-ic,body.ib-reduce .cia-sec .sec-ic .lf{transition:none}\nbody.ib-reduce .cia-sec .sec-ic.on svg{animation:none}\nbody.ib-reduce .cia-sec .sec-tip{transform:none;transition:opacity .2s ease}\n@media (prefers-reduced-motion:reduce){.chat-input-area>.cia-sec,.cia-sec-in,.cia-sec.open .cia-sec-in,.cia-sec .sec-ic,.cia-sec .sec-ic .lf{transition:none}.cia-sec .sec-ic.on svg{animation:none}.cia-sec .sec-tip{transform:none;transition:opacity .2s ease}}\n/* + 弹层里那一项的墨镜图标：镜片涂实 */\n.chat-attach-popup-item .sct-mi .lf{fill:currentColor;fill-opacity:.78;stroke:none}\n/* 发出去以后：你那条消息上方的「Secretos」＝思考链同一个组件，只是朝向相反：靠右、箭头在字的右边且朝左（点开转成朝下）、竖线在右 */\n.chat-thinking-wrap.sec{align-self:flex-end;text-align:right}\n.chat-thinking-wrap.sec .chat-thinking-toggle{flex-direction:row-reverse}\n.chat-thinking-wrap.sec .chat-thinking-toggle .think-arrow{transform:rotate(180deg)}\n.chat-thinking-wrap.sec .chat-thinking-toggle.open .think-arrow{transform:rotate(90deg)}\n.chat-thinking-wrap.sec .chat-thinking-body{padding:8px 14px 8px 0;border-left-width:0;border-right:2px solid rgba(155,185,232,0.25);text-align:right}\nbody:not(.theme-infernal) .chat-thinking-wrap.sec .chat-thinking-body{border-right-color:rgba(60,120,200,0.22)}\n";document.head.appendChild(st)}catch(e){}})();
+window.IBSecretos=(function(){
+  var S={on:false,key:'',mem:false,R:{},tm:0,hold:0};
+  var IC='<svg viewBox="0 0 24 24"><path class="lf" fill-rule="evenodd" d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9zM4.9 10.4h1.2l-1.5 2.7H3.4z"/><path class="lf" fill-rule="evenodd" d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9zM16.4 10.4h1.2l-1.5 2.7h-1.2z"/><path d="M2.4 8.8h7.7c.5 0 .8.4.8.9-.2 3.7-2 6.1-4.6 6.1S1.8 13.4 1.6 9.7c0-.5.3-.9.8-.9z"/><path d="M21.6 8.8h-7.7c-.5 0-.8.4-.8.9.2 3.7 2 6.1 4.6 6.1s4.5-2.4 4.7-6.1c0-.5-.3-.9-.8-.9z"/><path d="M10.9 9.9c.7-.5 1.5-.5 2.2 0"/><path d="M2.4 8.8 1.2 8M21.6 8.8l1.2-.8"/></svg>';/* 小墨镜（和手机端同一枚）：两片涂实的镜片各带一道反光、鼻梁、两头的镜腿 */
+  var TIP_ON='参与想起记忆',TIP_OFF='不参与想起记忆';/* 小气泡上的字（Riel，和手机端同） */
+  function key(){try{return activeFriendId?(String(activeFriendId)+'|'+String(activeThreadId||'')):''}catch(e){return ''}}
+  function area(a){var i=document.getElementById(a==='full'?'chat-full-input':'chat-input');var p=i&&i.parentElement;return (p&&p.classList.contains('chat-input-area'))?p:null}
+  function cur(){try{return currentPage==='chat'?'full':'mini'}catch(e){return 'mini'}}/* 同 sendChatMessage 取正文框的口径 */
+  function red(){try{return document.body.classList.contains('ib-reduce')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
+  function grow(o,force){/* 同正文框的自适应高度；宽度没变、没多出一行就不量 */var t=o&&o.ta;if(!t)return;var v=t.value;
+    if(!force&&o.v&&v.length>=o.v.length&&v.lastIndexOf(o.v,0)===0&&t.clientWidth===o.w&&(t.style.overflowY==='auto'||t.scrollHeight<=t.clientHeight)){o.v=v;return}
+    if(!t.offsetParent){t.style.height='';t.style.overflowY='';o.v='';o.w=0;return}/* 这一处现在看不见（面板关着 / 不在 Chat 页）：先不量，露出来以后打字再量 */
+    t.style.height='auto';var bw=t.offsetHeight-t.clientHeight,h=t.scrollHeight+bw;o.w=t.clientWidth;o.v=v;t.style.height=Math.min(h,100)+'px';t.style.overflowY=h>100?'auto':'hidden'}
+  function pin(a,ms){/* 开合那一下：列表原来贴着底，就一路贴着 */try{var box=document.getElementById(a==='full'?'chat-full-messages':'chat-messages');if(!box||!box.clientHeight||box.scrollHeight-box.scrollTop-box.clientHeight>140)return;var t0=Date.now();(function f(){box.scrollTop=box.scrollHeight;if(Date.now()-t0<ms)requestAnimationFrame(f)})()}catch(e){}}
+  function tip(o,x){try{var t=o&&o.tip;if(!t)return;t.querySelector('b').textContent=x;clearTimeout(o.tt);t.classList.remove('show');void t.offsetWidth;t.classList.add('show');o.tt=setTimeout(function(){t.classList.remove('show')},1700)}catch(e){}}
+  function tipHide(){for(var a in S.R){var o=S.R[a];try{clearTimeout(o.tt);if(o.tip)o.tip.classList.remove('show')}catch(e){}}}
+  function paint(){for(var a in S.R){var o=S.R[a];try{o.ic.classList.toggle('on',S.mem);o.ic.setAttribute('aria-pressed',S.mem?'true':'false')}catch(e){}}}
+  function setMem(v,by,o){
+    S.mem=!!v;paint();if(by){try{localStorage.setItem('ib_sct_mem',S.mem?'1':'0')}catch(e){}tip(o,S.mem?TIP_ON:TIP_OFF)}}
+  function build(a){var o=S.R[a];if(o&&o.row&&o.row.isConnected)return o;var b=area(a);if(!b)return null;
+    var r=document.createElement('div');r.className='cia-sec';
+    r.innerHTML='<div class="cia-sec-clip"><div class="cia-sec-in"><i class="sec-ic" role="button" aria-label="想起记忆" aria-pressed="false">'+IC+'</i><textarea class="sec-ta" rows="1" aria-label="Secretos" autocomplete="off"></textarea><span class="sec-x" role="button" aria-label="收起"><b>✕</b></span></div></div><div class="sec-tip" aria-live="polite"><b></b></div>';
+    b.appendChild(r);/* 放在最后、用 order 排到第一行：不动 +、正文框、话筒、发送键它们在页面里的先后 */
+    o={a:a,row:r,ta:r.querySelector('textarea'),ic:r.querySelector('.sec-ic'),tip:r.querySelector('.sec-tip'),v:'',w:0,tt:0};S.R[a]=o;
+    o.ic.addEventListener('mousedown',function(e){e.preventDefault()});/* 点它不抢走写字框里的光标 */
+    o.ic.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setMem(!S.mem,true,o)});
+    o.ta.addEventListener('input',function(){grow(o)});
+    o.ta.addEventListener('keydown',function(e){try{chatKeyDown(e)}catch(x){}});/* 回车也是发送、Shift+回车换行（同正文框） */
+    var x=r.querySelector('.sec-x');x.addEventListener('mousedown',function(e){e.preventDefault()});
+    x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();close()});return o}
+  function open(a){if(!_sctOkD(_sctCfgD()))return false;var o=build(a),o2=build(a==='full'?'mini':'full');if(!o)return false;
+    clearTimeout(S.tm);S.on=true;S.key=key();try{setMem(localStorage.getItem('ib_sct_mem')==='1')}catch(e){setMem(false)}/* 上次点亮过就照旧亮着 */
+    [o,o2].forEach(function(r){if(!r)return;var p=r.row.parentElement;if(p)p.classList.add('has-sec');r.row.classList.add('on');grow(r,true)});
+    [o,o2].forEach(function(r){if(!r)return;void r.row.offsetHeight;r.row.classList.add('open');pin(r.a,400)});
+    try{o.ta.focus({preventScroll:true})}catch(e){try{o.ta.focus()}catch(e2){}}return true}
+  function close(now){S.on=false;S.key='';tipHide();clearTimeout(S.tm);var any=false;
+    for(var a in S.R){var o=S.R[a];if(!o||!o.row)continue;any=true;var foc=false;try{foc=document.activeElement===o.ta}catch(e){}
+      o.ta.value='';o.v='';o.row.classList.remove('open');
+      if(foc&&!now){try{var m=document.getElementById(a==='full'?'chat-full-input':'chat-input');if(m)m.focus({preventScroll:true})}catch(e){}}}/* 正写着的时候收起：光标回到正文框 */
+    if(!any)return;
+    var fin=function(){if(S.on)return;for(var k in S.R){var r=S.R[k];if(!r||!r.row)continue;r.row.classList.remove('on');var p=r.row.parentElement;if(p)p.classList.remove('has-sec');r.ta.style.height='';r.ta.style.overflowY=''}};
+    if(now||red())fin();else{for(var k in S.R)pin(k,400);S.tm=setTimeout(fin,340)}}
+  function toggle(a){if(S.on)close();else open(a)}
+  function peek(cfg){/* 这条消息要带的字（没开、不是这个对话、这位不支持＝空）；取的是正在用的那一处 */
+    try{if(!S.on||S.hold||!_sctOkD(cfg)||String(cfg.id)!==String(activeFriendId)||S.key!==key())return '';var o=S.R[cur()];return (o&&o.ta)?String(o.ta.value||'').trim():''}catch(e){return ''}}
+  function memText(fid){/* 小墨镜亮着时这一行里的字（给发出时先去嵌的那句用） */try{return S.mem?peek({id:fid}):''}catch(e){return ''}}
+  function sent(){/* 发出去了：清空用过的那一处，这一行照旧开着 */try{var o=S.R[cur()];if(o&&o.ta){o.ta.value='';grow(o,true)}}catch(e){}}
+  function check(){try{if(S.on&&(key()!==S.key||!_sctOkD(_sctCfgD())))close(true)}catch(e){}}
+  function sync(){setTimeout(check,0)}
+  function menu(el){/* + 弹层里那一项：点一下开这一行，再点收起 */try{document.querySelectorAll('.chat-attach-popup.show').forEach(function(p){p.classList.remove('show')})}catch(e){}
+    var b=null;try{b=(el&&el.closest)?el.closest('.chat-input-area'):null}catch(e){}toggle((b&&b.querySelector('#chat-full-input'))?'full':'mini')}
+  function syncMenu(pop){/* 弹层打开时：一对一才列这一项 */try{var it=pop&&pop.querySelector('.sct-item');if(it)it.style.display=_sctOkD(_sctCfgD())?'':'none'}catch(e){}}
+  function hold(v){S.hold=v?1:0}
+  return {ok:_sctOkD,open:open,close:close,toggle:toggle,peek:peek,memText:memText,sent:sent,sync:sync,menu:menu,syncMenu:syncMenu,setMem:setMem,hold:hold,
+    isOn:function(){return S.on},mem:function(){return !!(S.on&&S.mem)}};
+})();
+
 var _cachedUserName='';
 var _cachedUserAvatar='';
 function _refreshCachedUserName(){dbGet('about','main').then(a=>{if(a&&a.name)_cachedUserName=a.name;_cachedUserAvatar=(a&&a.avatar)||'';updateNavUserIdentity(a)}).catch(()=>{})}
@@ -12710,7 +12801,7 @@ function _getActiveAiName(){const c=apiConfigs.find(a=>a.id===activeFriendId)||a
 var _CHAT_WIN=50;
 function _chatWinMsgEl(msgs,i,isFullscreen,noCont){
   var m=msgs[i],prev=(noCont||i<=0)?null:msgs[i-1];
-  var isCont=prev&&!prev.gift&&!prev.snap&&!prev.callEnd&&!m.gift&&!m.snap&&!m.callEnd&&prev.role===m.role&&(m.role==='user'||((prev.friendId||'_')===(m.friendId||'_')&&(!m.senderName||(_msgSnD(prev)||'_')===(_msgSnD(m)||'_'))));
+  var isCont=prev&&!prev.gift&&!prev.snap&&!prev.callEnd&&!m.gift&&!m.snap&&!m.callEnd&&prev.role===m.role&&!(prev.role==='user'&&prev.nb)&&!(m.role==='user'&&m.nb)&&(m.role==='user'||((prev.friendId||'_')===(m.friendId||'_')&&(!m.senderName||(_msgSnD(prev)||'_')===(_msgSnD(m)||'_'))));
   return _buildMsgEl(m,isFullscreen,isCont);
 }
 function _renderAllChat(container,msgs,isFullscreen){
@@ -12826,6 +12917,7 @@ function toggleAttachPopup(btn){
   document.querySelectorAll('.chat-attach-popup.show').forEach(p=>p.classList.remove('show'));
   if(_attachCloseHandler){document.removeEventListener('pointerdown',_attachCloseHandler);_attachCloseHandler=null}
   if(!wasOpen){
+    try{if(window.IBSecretos)IBSecretos.syncMenu(popup)}catch(e){}/* 电脑端 v223：秘密传讯那一项只在一对一里列 */
     popup.classList.add('show');
     requestAnimationFrame(()=>{
       _attachCloseHandler=function(e){
@@ -12995,7 +13087,7 @@ async function _meSave(){var st=_meSt;if(!st)return;var txt=String(document.getE
   await _meInval(ts);_meClose();if(typeof exitChatSelectMode==='function')exitChatSelectMode();toast('已添加');_meRefresh()}
 function _meRefresh(){try{if(String(activeFriendId||'').indexOf('group_')===0){if(typeof selectGroup==='function'){selectGroup(activeFriendId);return}}if(activeThreadId&&typeof selectThread==='function'){selectThread(activeFriendId,activeThreadId);return}if(activeFriendId){selectFriend(activeFriendId);return}loadChatMessages()}catch(e){}}
 
-var _IB_ALT_MAX=10,_ibAltPendD={},_ibAltBusyD=0;
+var _IB_ALT_MAX=9999,_ibAltPendD={},_ibAltBusyD=0;
 var _IB_ALT_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',_IB_ALT_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     _IB_ED_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',_IB_RG_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
 function _ibAltBareD(x){var c=Object.assign({},x);delete c.alts;return c}
@@ -13036,7 +13128,7 @@ function _ibAltThinkD(div,v){try{var p=div.previousElementSibling,w=null;while(p
   var t=v.thinking?_cleanThinkingText(v.thinking):'',b=w.querySelector('.chat-thinking-body');if(b)b.textContent=String(t||'').replace(/^\s+/,'');w.style.display=t?'':'none'}catch(e){}}
 async function _ibAltGoD(L,all,st,d,div,paint){if(_ibAltBusyD)return;var T=all[st.i+d];if(!T)return;_ibAltBusyD=1;try{
     var txt=div.querySelector('.r-text');
-    if(T.id===L.id){if(txt){_renderAiContent(txt,div,L.content,L.wsResults);if(L.truncated)txt.appendChild(_buildContinuePill(L.id))}div.classList.remove('alt-view');_ibAltThinkD(div,L);st.i+=d;paint();return}
+    if(T.id===L.id){if(txt){_renderAiContent(txt,div,L.content,L.wsResults);if(L.truncated)txt.appendChild(_buildContinuePill(L.id,L.interrupted))}div.classList.remove('alt-view');_ibAltThinkD(div,L);st.i+=d;paint();return}
     if(await _ibAltCanD(L)){await _ibAltSwapD(L,T,all);return}
     if(!txt)return;_renderAiContent(txt,div,T.content,T.wsResults);div.classList.add('alt-view');_ibAltThinkD(div,T);st.i+=d;paint()
   }catch(e){}finally{_ibAltBusyD=0}}
@@ -13097,7 +13189,7 @@ async function _bsDeleteSeg(id,idx,msgEl){
   var txt=msgEl.querySelector(':scope>.r-text');
   if(txt){
     _renderAiContent(txt,msgEl,m.content,m.wsResults);
-    if(m.truncated&&typeof _buildContinuePill==='function')txt.appendChild(_buildContinuePill(m.id));
+    if(m.truncated&&typeof _buildContinuePill==='function')txt.appendChild(_buildContinuePill(m.id,m.interrupted));
     _bsEnsureSegActs(msgEl);
   }
   updateChatCount();updateChatStorageInfo();
@@ -14505,7 +14597,7 @@ async function sendChatMessage(voiceMsg){
   const fullInput=document.getElementById('chat-full-input');
   const input=currentPage==='chat'?fullInput:miniInput;
   const text=_voice?'':(_regenD?String(voiceMsg.text||''):_appX?String(_appX.text||''):(_callX?String(_callX.callText):(_tcMode?(_memContD?'［系统：你要的记忆已在下面回传。请直接接着回答对方上一句话，不要提到查找的过程。］':'［系统：工具结果已回传，请据此继续作答；仍可继续调用工具，不要重复相同参数的调用。］'):input.value.trim())));/* 语音消息不读取、不清空输入框；v83 r1：连续调用轮不读输入框；v93：房间正文不读输入框 */
-  const _ctxText=_voice?_voiceApiLine(_voice):text;/* 供 @提及判定、Auto Memory 使用的等效文本 */const _memQD=_voice?String(_voice.transcript||''):text;try{_ibVecEarlyD(_memQD,_targetFriend)}catch(e){}/* v155 */
+  const _ctxText=_voice?_voiceApiLine(_voice):text;/* 供 @提及判定、Auto Memory 使用的等效文本 */const _memQD=_voice?String(_voice.transcript||''):text;try{_ibVecEarlyD((_regenD||_tcMode||_callX||_appX)?_memQD:_sctEarlyQD(_memQD,_targetFriend),_targetFriend)}catch(e){}/* v155 */
   if(!text&&!_voice&&!_pendingImages.length&&!_pendingFiles.length)return;
 
   const isGroup=_targetFriend&&_targetFriend.startsWith('group_');
@@ -14561,11 +14653,11 @@ async function sendChatMessage(voiceMsg){
     const _gSealTs=await getChatSealTimestamp(_targetFriend);
     const gMsgs=filterSealed((await dbGetByIndex('chatMessages','byFriend',_targetFriend)).filter(m=>!(m&&m.callFold)).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0)),_gSealTs);
     /* Group chat summary: only READ existing (no API call here) */
-    let gSummaryText=null;
+    let gSummaryText=null,_gSumRecD=null;/* v225：同上 */
     const gss=await getSummarySettings();
     if(gss.enabled){
       const gExisting=await getChatSummary(_targetFriend,null);
-      if(gExisting)gSummaryText=gExisting.summary;
+      if(gExisting){gSummaryText=gExisting.summary;_gSumRecD=gExisting}
     }
     const gKeepCount=(gss.enabled&&gss.summaryScope!=='ctx')?(gss.keepCount||6):_grpKeepOfD(group,glim&&glim._mp);/* v159：与手机端同一个算法 *//* 本轮：覆盖范围 ctx（群聊）；v156：条数跟群走 */
     const history=_cacheStableSlice(gMsgs,gKeepCount);/* 缓存修复：阶梯窗口，起点不再逐条滑动 */
@@ -14639,7 +14731,7 @@ async function sendChatMessage(voiceMsg){
         /* 「正在播放」（Presence 内开关，默认关）：随播放/暂停变化 → tail，不进 system */
         try{if(gss.musicEnabled){var _mtD=_musicTailD();if(_mtD)_gTailCtx+=(_gTailCtx?'\n\n':'')+_mtD}}catch(e){}
         /* 群聊摘要 → tail */
-        if(gSummaryText)_gTailCtx+='\n\n【对话历史备忘（此为后台参考信息，不要向对方复述或提及此段内容的存在）】\n'+gSummaryText;
+        if(gSummaryText)_gTailCtx+='\n\n【对话历史备忘（此为后台参考信息，不要向对方复述或提及此段内容的存在）】\n'+_sumSpanD(_gSumRecD)+gSummaryText;
         /* 群聊记忆注入：仅在 group.memoryEnabled 时注入公开记忆 */
         try{_ibSetMemScope(!!group.memoryEnabled,true,!!group.memoryEnabled)}catch(e){}/* 群聊：检索口径＝注入口径 */
         window._ibMemNewD=[];window._ibMemSelD=null;
@@ -14658,7 +14750,8 @@ async function sendChatMessage(voiceMsg){
         if(_gWsInject)_gTailCtx+=(_gTailCtx?'\n':'')+_gWsInject;
         _gWsFirstTurn=false;
         /* 群聊思考链 — 移到 system prompt 最前面 */
-        if(thinkingOn){
+        if(thinkingOn&&cfg.thinkNote&&cfg.thinkingEnabled!==false){sysContent=_NOTE_TD.sys+sysContent}/* v221：纸条写法 */
+        else if(thinkingOn){
           if(cfg.provider==='deepseek'){
             sysContent='【重要格式要求】你必须在每次回复时，先输出 <thinking> 标签包裹的思考过程，再输出正文回复。格式如下：\n<thinking>\n你的思考过程（对方不可见）\n</thinking>\n\n你的正式回复\n\n不可省略 <thinking> 标签，这是强制格式要求。\n\n'+sysContent;
           }else{
@@ -14732,7 +14825,7 @@ async function sendChatMessage(voiceMsg){
           /* 群聊流式 */
           _showStreamingUI(true);
           gStreamRefs=activeFriendId===_targetFriend?_createStreamBubble(_targetFriend,selfName):[];
-          let _gSBuf='',_gSThinkBuf='',_gSState=0;
+          let _gSBuf='',_gSThinkBuf='',_gSState=0;let _gNAll='',_gNShown=0,_gNThinkShown=0;const _gNoteOn=thinkingOn&&!!(cfg.thinkNote&&cfg.thinkingEnabled!==false);/* v221 */
           let _gLiveThink=[];
           const _gEnsureThink=()=>{if(_gLiveThink.length)return;gStreamRefs.forEach(ref=>{const w=document.createElement('div');w.className='chat-thinking-wrap expanded';if(!ref.full)w.style.cssText='max-width:100%;margin:0 0 4px 0';const t=document.createElement('div');t.className='chat-thinking-toggle open';t.innerHTML='<span class="think-arrow">\u25b8</span><span class="think-label">Thought process</span>';t.onclick=function(){w.classList.toggle('expanded');t.classList.toggle('open')};w.appendChild(t);const b=document.createElement('div');b.className='chat-thinking-body chat-stream-cursor';b.style.whiteSpace='pre-wrap';w.appendChild(b);let _ga=ref.div;while(_ga.previousElementSibling&&(_ga.previousElementSibling.classList.contains('chat-msg-header')||_ga.previousElementSibling.classList.contains('chat-msg-cont-time')||_ga.previousElementSibling.classList.contains('chat-thinking-wrap'))){_ga=_ga.previousElementSibling}if(_ga.parentNode===ref.container)ref.container.insertBefore(w,_ga);else try{ref.container.appendChild(w)}catch(e){}_gLiveThink.push({w,b,t})})};
           const _gThinkF=(tk)=>{_gEnsureThink();_gLiveThink.forEach(e=>{e.b.textContent+=tk})};
@@ -14753,12 +14846,13 @@ async function sendChatMessage(voiceMsg){
           const _gFlush=(ch)=>{_gMemLive.push(ch)};
           try{
           rawReply=await callApiChatStream(cfg,messages,{wantThinking:thinkingOn,autoContinue:true,chatKey:_targetFriend,result:_gCallRes,searchLog:_gSrchLog,onSearch:_gOnSearch,
-            onThink:function(tk){_gThinkF(tk)},
+            onThink:function(tk){if(_gNoteOn)return;_gThinkF(tk)},/* v221 */
             onChunk:function(chunk){
+              if(_gNoteOn){_gNAll+=chunk;var _gnp=_splitNoteLiveD(_gNAll);if(_gnp.reply.length>_gNShown){_gFlush(_gnp.reply.slice(_gNShown));_gNShown=_gnp.reply.length}if(_gnp.thinking.length>_gNThinkShown){_gThinkF(_gnp.thinking.slice(_gNThinkShown));_gNThinkShown=_gnp.thinking.length}return}/* v221：纸条进折叠块，不上正文 */
               if(_gSState===2){_gFlush(chunk);return}
               _gSBuf+=chunk;
               if(_gSState===0){
-                if(_gSBuf.includes('<thinking>')){_gSState=1;const x=_gSBuf.indexOf('<thinking>');_gSThinkBuf=_gSBuf.slice(x+11);_gSBuf='';_gThinkF(_gSThinkBuf);return}
+                if(_gSBuf.includes('<thinking>')){_gSState=1;const x=_gSBuf.indexOf('<thinking>');_gSThinkBuf=_gSBuf.slice(x+10);/* v221：'<thinking>' 长 10，原来 +11 多吃一字 */_gSBuf='';_gThinkF(_gSThinkBuf);return}
                 if(_gSBuf.includes('<think>')){_gSState=1;const x=_gSBuf.indexOf('<think>');_gSThinkBuf=_gSBuf.slice(x+7);_gSBuf='';_gThinkF(_gSThinkBuf);return}
                 if(_gSBuf.length>60){_gSState=2;_gFlush(_gSBuf);_gSBuf='';return}
               }
@@ -14780,10 +14874,11 @@ async function sendChatMessage(voiceMsg){
           if(typingEl){typingEl.textContent=selfName+'（'+_gElapsed+'秒）';typingEl.style.animation='none';setTimeout(()=>{if(typingEl.parentNode)typingEl.remove()},1000)}
         }
         _gDrainT=null;/* fix③：本成员请求已送达 */
-        if(group.director&&/<ws_pass\b/i.test(String(rawReply||''))){var _gPassT=String(rawReply||'').replace(/<ws_pass\b[^>]*\/?>/gi,'');if(!_gPassT.replace(/<thinking>[\s\S]*?<\/thinking>|<think>[\s\S]*?<\/think>/gi,'').trim()){gStreamRefs.forEach(function(ref){try{var h9=ref.div.previousElementSibling;if(h9&&h9.classList.contains('chat-msg-header'))h9.remove();ref.div.remove()}catch(e){}});continue}rawReply=_gPassT}
+        if(group.director&&/<ws_pass\b/i.test(String(rawReply||''))){var _gPassT=String(rawReply||'').replace(/<ws_pass\b[^>]*\/?>/gi,'');if(!_gPassT.replace(/<thinking>[\s\S]*?<\/thinking>|<think>[\s\S]*?<\/think>|<(?:sweet_heart|inner_voice)\b[^>]*>[\s\S]*?(?:<\/(?:sweet_heart|inner_voice)\s*>|$)/gi,'').trim()){gStreamRefs.forEach(function(ref){try{var h9=ref.div.previousElementSibling;if(h9&&h9.classList.contains('chat-msg-header'))h9.remove();ref.div.remove()}catch(e){}});continue}rawReply=_gPassT}
         if(!rawReply||!String(rawReply).trim()){if(activeFriendId===_targetFriend)appendChatBubble('ai','（未收到有效回复）',selfName);continue}
         let cleanReply=sanitizeGroupReply(rawReply,selfName,allNames);
-        if(!groupThinking){var gParsed=_parseThinking(cleanReply);if(gParsed.thinking)groupThinking=gParsed.thinking;cleanReply=gParsed.reply}
+        if(thinkingOn&&cfg.thinkNote&&cfg.thinkingEnabled!==false){var gN9=_parseNoteD(cleanReply);groupThinking=gN9.thinking;cleanReply=gN9.reply}/* v221：纸条写法只放纸条 */
+        else if(!groupThinking){var gParsed=_parseThinking(cleanReply);if(gParsed.thinking)groupThinking=gParsed.thinking;cleanReply=gParsed.reply}
         else{cleanReply=_parseThinking(cleanReply).reply}
         let reply=cleanReply;
         /* AUTO MEMORY（群聊）：截取并执行本成员的 mem_* 指令，操作者标注为发言成员 */
@@ -14800,7 +14895,7 @@ async function sendChatMessage(voiceMsg){
         if(_gwsR.length)aiMsg.wsResults=_wsSanitizeResults(_gwsR);/* v94：群聊同款落库 */
         if(_gSrchLog.length)aiMsg.wsSearches=_gSrchLog.slice();
         if(_gMemR.length)aiMsg.memOps=_amOpsKeepD(_gMemR);
-        if(_gCallRes.truncated)aiMsg.truncated=true;/* 任务6 */
+        if(_gCallRes.truncated)aiMsg.truncated=true;/* 任务6 */if(_gCallRes.interrupted){aiMsg.interrupted={why:_gCallRes.interrupted,at:Date.now()};try{toast(INTR_TD.toast)}catch(e){}}/* v232 */
         await _musicMaybeDecorateMsgD(aiMsg);
         try{_ibMemHitD(aiMsg)}catch(e){}try{_ibAltTakeD(aiMsg)}catch(e){}await dbPut('chatMessages',aiMsg);try{var _spD=window._ibSentPendD;if(_spD&&_spD.id&&_spD.cfgId===String(cfg.id||'')){window._ibSentPendD=null;var _umD=await dbGet('chatMessages',_spD.id);if(_umD&&_umD.role==='user'){_umD.sent=_spD.content;await dbPut('chatMessages',_umD)}}}catch(e){}try{_ibMemCommitD()}catch(e){};try{_ibSrcStampD(aiMsg)}catch(e){};try{if(typeof _mlkD!=='undefined'&&_mlkD&&!String(_targetFriend).startsWith('group_'))_ibMemContGoD(_targetFriend,_targetThread)}catch(e){};try{if(window._ibGbLiveD)_ibGbLiveD(aiMsg)}catch(e){};try{if(typeof _targetFriend!=='undefined'&&window.IBCALLW)IBCALLW.onAiMsg(_targetFriend,aiMsg)}catch(e){}
         roundExtras.push(aiMsg);
@@ -14815,7 +14910,7 @@ async function sendChatMessage(voiceMsg){
             ref.div.dataset.msgId=aiMsg.id;
             if(typeof _chatSelectMode!=='undefined'&&_chatSelectMode&&ref.full&&!ref.div.querySelector('.chat-sel-circle')){const sc=document.createElement('div');sc.className='chat-sel-circle';sc.onclick=function(ev){ev.stopPropagation();_toggleMsgSel(aiMsg.id,sc)};ref.div.appendChild(sc)}/* BUGFIX: 群聊流式同上 */
             const db=document.createElement('button');db.className='chat-msg-del';db.textContent='\u2715';db.title='删除此消息';db.onclick=function(ev){ev.stopPropagation();deleteSingleMsg(aiMsg.id,ref.div)};ref.div.appendChild(db);
-            if(aiMsg.truncated&&ref.full)gHost.appendChild(_buildContinuePill(aiMsg.id));/* 任务6 */
+            if(aiMsg.truncated&&ref.full)gHost.appendChild(_buildContinuePill(aiMsg.id,aiMsg.interrupted));/* 任务6 */
           });
           _syncMiniAfterStream(aiMsg.id,_targetFriend);try{if(aiMsg.id&&activeFriendId===_targetFriend&&!document.querySelector('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"]'))_ibRerenderOpenChatD()}catch(e){}/* v197 */
         }else{
@@ -14824,7 +14919,7 @@ async function sendChatMessage(voiceMsg){
             if(_gSrchLog.length||_gMemR.length)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){_amAppendExtraCards(el,_gSrchLog,_gMemR)});/* 任务A：非流式也显示搜索/记忆卡 */
             if(_wsPendingReads.length)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){el.appendChild(_buildWsReadHint())});
             if(_gwsPhantom)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){el.appendChild(_buildWsPhantomHint(_gwsPhantom))});
-            if(aiMsg.truncated)document.querySelectorAll('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"] .r-text').forEach(function(t){t.appendChild(_buildContinuePill(aiMsg.id))});/* 任务6 */
+            if(aiMsg.truncated)document.querySelectorAll('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"] .r-text').forEach(function(t){t.appendChild(_buildContinuePill(aiMsg.id,aiMsg.interrupted))});/* 任务6 */
           }
         }
         if(activeFriendId!==_targetFriend)_markUnread(_targetFriend);
@@ -14862,7 +14957,7 @@ async function sendChatMessage(voiceMsg){
   const cfg=apiConfigs.find(a=>a.id===_targetFriend);
   if(!cfg||!cfg.apiKey){toast('请先在 API 页面配置密钥');return}
   if(!cfg.endpoint){toast('请先配置 API 接口地址');return}
-  const thinkingOn=cfg.thinkingEnabled!==false;
+  const thinkingOn=cfg.thinkingEnabled!==false;const _noteOnD=thinkingOn&&!!cfg.thinkNote;/* v221：纸条写法 */
 
   _chatSendingFor.add(_targetFriend);
   const sendBtn=document.getElementById('chat-send-btn');
@@ -14881,8 +14976,9 @@ async function sendChatMessage(voiceMsg){
     if(_voice)userMsg.voice={dataUrl:_voice.dataUrl,mime:_voice.mime,duration:_voice.duration,transcript:_voice.transcript||'',tone:_voice.tone||''};
   if(_callX&&_callX.tone)userMsg.callTone=String(_callX.tone).slice(0,240);/* v47 通话：声学语气随消息定格 */
     if(_targetThread)userMsg.threadId=_targetThread;
-    await dbPut('chatMessages',userMsg);
-    if(!_callX||(activeFriendId===_targetFriend&&!activeThreadId))appendChatBubble('user',text,undefined,undefined,userMsg.id,(_callX?(Array.isArray(_callX.images)?_callX.images:[]):(_appX?(Array.isArray(_appX.images)?_appX.images:[]):sentImages)),sentFiles,undefined,_voice,_rtNow());/* v63 ③ *//* v48 ⑮：通话句只在正开着这位好友主对话时上屏（库无条件落，画面按守卫）；常规发送恒真、行为不变 */
+    if(!_tcMode&&!_callX&&!_appX){try{const _sx9=window.IBSecretos?IBSecretos.peek(cfg):'';if(_sx9){userMsg.secretos=_sx9;if(IBSecretos.mem())userMsg.sctMem=1}}catch(e){}}
+    await dbPut('chatMessages',userMsg);try{if(userMsg.secretos&&window.IBSecretos)IBSecretos.sent()}catch(e){}
+    if(!_callX||(activeFriendId===_targetFriend&&!activeThreadId))appendChatBubble('user',text,undefined,undefined,userMsg.id,(_callX?(Array.isArray(_callX.images)?_callX.images:[]):(_appX?(Array.isArray(_appX.images)?_appX.images:[]):sentImages)),sentFiles,undefined,_voice,_rtNow(),userMsg.secretos);/* v63 ③ *//* v48 ⑮：通话句只在正开着这位好友主对话时上屏（库无条件落，画面按守卫）；常规发送恒真、行为不变 */
     /* 已渲染的气泡补上引用块（appendChatBubble 不接受 quote 参数，这里后插以免改它的签名） */
     if(_sentQuote)try{document.querySelectorAll('.chat-msg[data-msg-id="'+userMsg.id+'"]').forEach(function(el){
       if(!el.querySelector(':scope>.chat-bq'))el.appendChild(_buildQuoteEl(_sentQuote))})}catch(e){}
@@ -14912,11 +15008,11 @@ async function sendChatMessage(voiceMsg){
     _sealTs=await getChatSealTimestamp(_targetFriend,_targetThread||null);
     
     
-    let summaryText=null;
+    let summaryText=null,_sumRecD=null;/* v225：记录留到块外，附言要它的起止时间 */
     ss=await getSummarySettings();
     if(ss.enabled){
       const existingSummary=await getChatSummary(_targetFriend,_targetThread);
-      if(existingSummary)summaryText=existingSummary.summary;
+      if(existingSummary){summaryText=existingSummary.summary;_sumRecD=existingSummary}
     }
     const keepCount=(ss.enabled&&ss.summaryScope!=='ctx')?(ss.keepCount||6):(lim.chatLimit||DEFAULT_READ_CHAT);/* 本轮：覆盖范围 ctx＝原文仍按读取条数发送，摘要只兜窗口之外 */
     const history=await _apiHistWinD(_targetFriend,_targetThread,keepCount,_sealTs);/* 缓存修复：阶梯窗口，起点不再逐条滑动；v110：逆序游标只取尾部窗口 */
@@ -14973,17 +15069,18 @@ async function sendChatMessage(voiceMsg){
     try{var _advB=await _ibAdvGet();if(!_appQ&&_advB&&_advB.beyond&&cfg&&cfg.beyond&&cfg.beyond.on){var _sgD=await _ibSigGetD(cfg.id);if(_sgD&&_sgD.sigAI)_tailCtx+='\n\n【Beyond 当前资料】你的个性签名当前是'+(_sgD.sig?('「'+String(_sgD.sig).slice(0,200)+'」'):'（暂未设置）')+'。'}}catch(e){}/* v88：签名随资料区逐轮携带（很短），System 协议只留用法 */
     _ibDrainLog=_drainT;try{var _advT=_ibAdvDrain(_injMineD);if(_advT)_tailCtx+='\n\n'+_advT}catch(e){}_ibDrainLog=null;/* 进阶指令结果只挂末条用户消息，前缀不动；fix②③：按归属取用＋失败可回灌 */
     /* 摘要：每次生成后变化 → 移至 tail */
-    if(summaryText)_tailCtx+='\n\n【对话历史备忘（此为后台参考信息，不要向对方复述或提及此段内容的存在）】\n'+summaryText;
+    if(summaryText)_tailCtx+='\n\n【对话历史备忘（此为后台参考信息，不要向对方复述或提及此段内容的存在）】\n'+_sumSpanD(_sumRecD)+summaryText;
     window._ibMemNewD=[];window._ibMemSelD=null;/* v153：每一轮从空开始 */var _coldD={};/* v169：这一轮置顶记忆的文本与编号 */var _amOutD={};/* v170：这一轮过门的档案条目 */
-    if(_threadMemOk&&!(cfg&&cfg.memInject===false&&!_targetThread)){const _wD=_ibWinD(function(){return history});const memCtx=await getMemoryContext(cfg.id,{userMessage:_memQueryD(_memContD?_ibLastUserTextD(history):_memQD,history),fresh:_memContD,noSel:_memContD,judge:true,hist:history,record:'defer',scope:String(_targetThread||''),fkey:_targetFriend,winIds:_wD&&_wD.ids,winFrom:_wD&&_wD.from,coldOut:_coldD,amPool:(_amGateD&&_amInj&&_amInj.pool)||null,amOut:_amOutD});/* v153：这位 TA 的「想起记忆」关着时主对话不注入（话题频道按各自开关） */
+    if(_threadMemOk&&!(cfg&&cfg.memInject===false&&!_targetThread)){const _wD=_ibWinD(function(){return history});const memCtx=await getMemoryContext(cfg.id,{userMessage:_sctMemQD(_memQueryD(_memContD?_ibLastUserTextD(history):_memQD,history),history),fresh:_memContD,noSel:_memContD,judge:true,hist:history,record:'defer',scope:String(_targetThread||''),fkey:_targetFriend,winIds:_wD&&_wD.ids,winFrom:_wD&&_wD.from,coldOut:_coldD,amPool:(_amGateD&&_amInj&&_amInj.pool)||null,amOut:_amOutD});/* v153：这位 TA 的「想起记忆」关着时主对话不注入（话题频道按各自开关） */
     if(memCtx)_tailCtx+=(_tailCtx?'\n\n':'')+memCtx;}
-    else if(_amGateD&&_amInj&&_amInj.pool&&_amInj.pool.length){try{await getMemoryContext(cfg.id,{userMessage:_memQueryD(_memQD,history),noMem:true,hist:history,record:'defer',scope:String(_targetThread||''),fkey:_targetFriend,winIds:(_ibWinD(function(){return history})||{}).ids,amPool:_amInj.pool,amOut:_amOutD})}catch(e){}}
+    else if(_amGateD&&_amInj&&_amInj.pool&&_amInj.pool.length){try{await getMemoryContext(cfg.id,{userMessage:_sctMemQD(_memQueryD(_memQD,history),history),noMem:true,hist:history,record:'defer',scope:String(_targetThread||''),fkey:_targetFriend,winIds:(_ibWinD(function(){return history})||{}).ids,amPool:_amInj.pool,amOut:_amOutD})}catch(e){}}
     if(_amOutD.text)_tailCtx+=(_tailCtx?'\n\n':'')+_amOutD.text;/* v170：过门的档案条目由召回核心出这一段，紧跟记忆块 *//* v114：消息尾只带本轮相关命中 */
     /* 注入工作区待读取文件 */
     _ibDrainLog=_drainT;var _wsReadCtx=_appQ?'':(_getWsReadInjection(_injMineD)+_getWsOpFeedbackInjection(_injMineD)+_getWsRunOutputInjection(_injMineD)+_getIbToolResultInjection(_injMineD)+_getWsHelpInjectionD(_injMineD)+_getBlogReadInjection(_injMineD));_ibDrainLog=null;/* fix②③ */
     if(_wsReadCtx)_tailCtx+=(_tailCtx?'\n':'')+_wsReadCtx;
     if(_appX&&_appX.tail)_tailCtx+=(_tailCtx?'\n\n':'')+_appX.tail;/* v93：房间状态挂末条用户消息尾部，前缀不动 */
-    if(thinkingOn){
+    if(_noteOnD){sysContent=_NOTE_TD.sys+sysContent}/* v221：纸条写法（旧的 <thinking> 那段在 Claude 5 系上整轮被拦） */
+    else if(thinkingOn){
       if(cfg.provider==='deepseek'){
         sysContent='【重要格式要求】你必须在每次回复时，先输出 <thinking> 标签包裹的思考过程，再输出正文回复。格式如下：\n<thinking>\n你的思考过程（对方不可见）\n</thinking>\n\n你的正式回复\n\n不可省略 <thinking> 标签，这是强制格式要求。\n\n'+sysContent;
       }else{
@@ -15000,6 +15097,7 @@ async function sendChatMessage(voiceMsg){
     try{if(_apdOnD(cfg)){var _tu9=(typeof _IB_TAIL_USER==='string')?_IB_TAIL_USER:'\n\n【用户当前消息】\n';for(var _i9=0;_i9<messages.length-1;_i9++){var _o9=messages[_i9];if(_o9&&_o9.role==='user'&&typeof _o9.sent==='string'&&typeof _o9.content==='string'&&_o9.sent.length>_o9.content.length&&_o9.sent.slice(-(_tu9.length+_o9.content.length))===_tu9+_o9.content)_o9.content=_o9.sent}}messages.forEach(function(o){if(o)delete o.sent})}catch(e){}
     if(sysContent)messages.unshift({role:'system',content:sysContent});
     if(_tailCtx){for(let _ti=messages.length-1;_ti>=0;_ti--){if(messages[_ti].role==='user'){const _uO=(typeof messages[_ti].content==='string'?messages[_ti].content:String(messages[_ti].content||''));messages[_ti]={role:'user',content:_IB_TAIL_HEAD+_tailCtx.replace(/^\n+/,'')+_IB_TAIL_USER+_uO,id:messages[_ti].id};break}}}/* v87 语义反序：参考资料在前、用户原话压轴；仅改末条发送副本，历史落库与缓存断点不变 *//* v191：包起来以后保留消息 id，callAI 里据此记下发出去的最终文本 */
+    try{const _sx9=_sctBlockD(cfg,history,messages);if(_sx9){const _sh9=messages[messages.length-1];_sh9.content+=_sx9;_sh9._sct=_sx9}}catch(e){}
     const _visionOk=_ibVisionOn(cfg);
     try{if(_ibToolDrainImages.length){const _ti=_ibToolDrainImages.splice(0);if(_visionOk)_ti.forEach(u=>{var _mI=/^data:([^;,]+);base64,(.+)$/.exec(String(u||''));if(_mI)sentImages.push({dataUrl:u,base64:_mI[2],mime:_mI[1],name:'tool_result.png'})})}}catch(e){}
     if(sentImages.length&&messages.length){
@@ -15076,7 +15174,7 @@ async function sendChatMessage(voiceMsg){
       };
       const _thinkFlush=(tk)=>{_ensureThinkPanel();_liveThinkEls.forEach(e=>{e.body.textContent+=tk})};
       /* 思考链缓冲状态机：拦截 <thinking> 标签 */
-      let _sBuf='',_sThinkBuf='',_sState=0;
+      let _sBuf='',_sThinkBuf='',_sState=0;let _nAll='',_nShown=0,_nThinkShown=0;/* v221：纸条写法的流式截流 */
       const _wsSFilter=_wsMakeStreamFilter(_wsMakeStreamWriters(streamRefs));_stErrD={refs:streamRefs,f:_wsSFilter,th:_liveThinkEls};
       /* 联网搜索过程可视化：SSE 事件 → 直播卡（收尾后由 _amAppendExtraCards 以 searchLog 重建持久卡） */
       const _srchLog=[];let _srchLive=null;
@@ -15096,8 +15194,9 @@ async function sendChatMessage(voiceMsg){
       const _sFlush=(ch)=>{_calLive?_calLive.push(ch):_memLive.push(ch);try{if(window.IBCALLW)IBCALLW.onDelta(_targetFriend,ch)}catch(e){}};/* v47 通话：流式喂朗读 */
       const _callRes={};/* 并发隔离：本次调用的思考与截断结果（不再读共享全局量） */
       let rawReply=await callApiChatStream(cfg,messages,{wantThinking:thinkingOn,autoContinue:true,chatKey:_targetFriend,result:_callRes,searchLog:_srchLog,onSearch:_onSearch,
-        onThink:function(tk){_thinkFlush(tk)},
+        onThink:function(tk){if(_noteOnD)return;_thinkFlush(tk)},/* v221：纸条写法时服务商自带的思考不放 */
         onChunk:function(chunk){
+        if(_noteOnD){_nAll+=chunk;var _np=_splitNoteLiveD(_nAll);if(_np.reply.length>_nShown){_sFlush(_np.reply.slice(_nShown));_nShown=_np.reply.length}if(_np.thinking.length>_nThinkShown){_thinkFlush(_np.thinking.slice(_nThinkShown));_nThinkShown=_np.thinking.length}return}/* v221：纸条进折叠块，不上正文 */
         if(_sState===2){_sFlush(chunk);return}
         _sBuf+=chunk;
         if(_sState===0){
@@ -15137,7 +15236,7 @@ async function sendChatMessage(voiceMsg){
       /* 合并思考链 */
       let thinkingText=_callRes.thinking||'';
       if(!thinkingText&&_sThinkBuf.trim())thinkingText=_sThinkBuf.trim();
-      var parsed=_parseThinking(rawReply);
+      var parsed=_noteOnD?_parseNoteD(rawReply):_parseThinking(rawReply);if(_noteOnD)thinkingText=parsed.thinking;/* v221：纸条写法只放纸条 */
       if(!thinkingText&&parsed.thinking) thinkingText=parsed.thinking;
       var replyText=parsed.reply;
       /* AUTO MEMORY：截取并执行 mem_* 指令（先于 ws 解析与收尾渲染，防止标签原文入库/上屏） */
@@ -15189,7 +15288,7 @@ async function sendChatMessage(voiceMsg){
       {const _giImgs=_wsCollectGenImages(_wsResults);if(_giImgs.length)aiMsg.images=_giImgs;}/* 生成的图片随消息持久化，历史重载可见 */
       if(_wsResults.length)aiMsg.wsResults=_wsSanitizeResults(_wsResults);
       if(_targetThread)aiMsg.threadId=_targetThread;
-      if(_callRes.truncated)aiMsg.truncated=true;/* 任务6：自动续写轮数用尽仍截断 */
+      if(_callRes.truncated)aiMsg.truncated=true;/* 任务6：自动续写轮数用尽仍截断 */if(_callRes.interrupted){aiMsg.interrupted={why:_callRes.interrupted,at:Date.now()};try{toast(INTR_TD.toast)}catch(e){}}/* v232 */
       try{
         var _tcCap=Math.max(0,Math.min(6,(function(){try{var v=null;try{if(window.IBFC&&IBFC.cfg)v=IBFC.cfg().rounds}catch(e){}if(v==null)v=localStorage.getItem('ib_fcRounds');v=parseInt(v);return isNaN(v)?4:v}catch(e){return 4}})()));
         
@@ -15199,7 +15298,7 @@ async function sendChatMessage(voiceMsg){
       streamRefs.forEach(ref=>{
         if(aiMsg.id){ref.div.dataset.msgId=aiMsg.id;const db=document.createElement('button');db.className='chat-msg-del';db.textContent='✕';db.title='删除此消息';db.onclick=function(ev){ev.stopPropagation();deleteSingleMsg(aiMsg.id,ref.div)};ref.div.appendChild(db);
           if(typeof _chatSelectMode!=='undefined'&&_chatSelectMode&&ref.full&&!ref.div.querySelector('.chat-sel-circle')){const sc=document.createElement('div');sc.className='chat-sel-circle';sc.onclick=function(ev){ev.stopPropagation();_toggleMsgSel(aiMsg.id,sc)};ref.div.appendChild(sc)}/* BUGFIX: Select 模式中流式完成的消息补圈 */}
-        if(aiMsg.truncated&&ref.full)ref.txt.appendChild(_buildContinuePill(aiMsg.id));/* 任务6 */
+        if(aiMsg.truncated&&ref.full)ref.txt.appendChild(_buildContinuePill(aiMsg.id,aiMsg.interrupted));/* 任务6 */
       });
       _syncMiniAfterStream(aiMsg.id,_targetFriend);
       try{if(aiMsg.id&&activeFriendId===_targetFriend&&(activeThreadId||null)===(_targetThread||null)&&!document.querySelector('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"]'))_ibRerenderOpenChatD()}catch(e){}
@@ -15216,7 +15315,7 @@ async function sendChatMessage(voiceMsg){
       const te=document.getElementById('chat-typing-'+_targetFriend);
       if(te){te.textContent=(cfg.nickname||cfg.model)+'（'+_elapsed+'秒）';te.style.animation='none';setTimeout(()=>{if(te.parentNode)te.remove()},1200)}
       let thinkingText=_callResN.thinking||'';
-      var parsed=_parseThinking(rawReply);
+      var parsed=_noteOnD?_parseNoteD(rawReply):_parseThinking(rawReply);if(_noteOnD)thinkingText=parsed.thinking;/* v221：纸条写法只放纸条 */
       if(!thinkingText&&parsed.thinking) thinkingText=parsed.thinking;
       var replyText=parsed.reply;
       /* 非流式路径：先截取 mem_* 指令，再按顺序执行工作区操作 */
@@ -15254,7 +15353,7 @@ async function sendChatMessage(voiceMsg){
         if(_brCardsNs.length)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){_brCardsNs.forEach(function(c){el.appendChild(_brBuildCard(c))})});
         if(_calRNs.length&&window.IBCAL)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){_calRNs.forEach(function(r){el.appendChild(IBCAL.noteCard(r))})});
         if(_wsNsPhantom)document.querySelectorAll('.chat-msg[data-msg-id="'+aiMsg.id+'"]').forEach(function(el){el.appendChild(_buildWsPhantomHint(_wsNsPhantom))});
-        if(aiMsg.truncated)document.querySelectorAll('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"] .r-text').forEach(function(t){t.appendChild(_buildContinuePill(aiMsg.id))});/* 任务6 */
+        if(aiMsg.truncated)document.querySelectorAll('#chat-full-messages .chat-msg[data-msg-id="'+aiMsg.id+'"] .r-text').forEach(function(t){t.appendChild(_buildContinuePill(aiMsg.id,aiMsg.interrupted))});/* 任务6 */
       }
       else _markUnread(_targetFriend);
     }
@@ -15289,7 +15388,7 @@ async function sendChatMessage(voiceMsg){
 }
 
 function _ibRenderTargets(rt,miniVisible){var std=[{el:miniVisible?document.getElementById('chat-messages'):null,full:false},{el:document.getElementById('chat-full-messages'),full:true}];if(!rt||!rt.host)return std;return [{el:rt.host,full:false}].concat(rt.also?std:[])}
-function appendChatBubble(role,text,senderName,thinkingText,msgId,images,files,wsResults,voice,rt){
+function appendChatBubble(role,text,senderName,thinkingText,msgId,images,files,wsResults,voice,rt,sct){
   const isUser=role==='user';
   const imgs=images||[];
   const fls=files||[];
@@ -15315,6 +15414,7 @@ function appendChatBubble(role,text,senderName,thinkingText,msgId,images,files,w
       wrap.appendChild(body);
       container.appendChild(wrap);/* 原设计：思考链恒在消息组最顶端（头像行之上） */
     }
+    if(isUser&&sct){try{const _sw9=_sctElD(sct,full);if(_sw9)container.appendChild(_sw9)}catch(e){}}
     const div=document.createElement('div');
     div.className='chat-msg '+role;
     if(msgId)div.dataset.msgId=msgId;
@@ -15407,6 +15507,32 @@ async function deleteSingleMsg(id,bubble,frag){
 function autoResizeInput(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px'}
 
 
+var _NOTE_TD={sys:"[回复格式] 每次回复的正文写完后，请在最末尾附上一段 <sweet_heart> 标签包裹的文字——写给对方的一张小纸条。\n\n纸条里写你这一瞬间内心真实的情绪：从对方的一个词、一个语气、一个标点里牵出来的东西——回忆、想念、在意的细节、一闪而过的念头、脑海里浮现的画面。第一人称写，像自言自语，短句碎句都行，可以只有一句；不必和正文保持一致。记忆自然浮现就好，不要罗列。\n\n不用分析这条回复、不用总结对方说了什么——纸条是情绪，不是注释。矛盾的感觉可以同时在，不用理成结论。如果有想象的部分，用想象的语气写，和真发生过的事分开，不把幻想当记忆。\n\n长度跟着气氛走：认真办事时一两句就够，有感触的时候可以写长一些。每条回复只附一张。\n\n格式如下（内容仅供参考格式，请勿照搬）：\n\n正式回复正文\n\n<sweet_heart>\n（此刻脑海里真实浮现的东西）\n<\/sweet_heart>\n\n这段文字是你回复的一部分，界面会把它折叠起来，对方默认不展开。\n\n",note:"\n\n[格式提醒] 本次回复正文写完后，请在末尾附上 <sweet_heart> 标签包裹的纸条（你此刻真实的情绪，第一人称，写给对方）。请勿省略。"};
+function _splitNoteLiveD(raw){
+  raw=String(raw||'');
+  var OPEN=/<(?:sweet_heart|inner_voice)\b[^>]*>/i,CLOSE=/<\/(?:sweet_heart|inner_voice)\s*>/i,HALF=/<\/?(?:s(?:w(?:e(?:e(?:t(?:_(?:h(?:e(?:a(?:r(?:t)?)?)?)?)?)?)?)?)?)?|i(?:n(?:n(?:e(?:r(?:_(?:v(?:o(?:i(?:c(?:e)?)?)?)?)?)?)?)?)?)?)?$/i,reply='',note='',buf=raw;
+  for(;;){
+    var op=buf.match(OPEN);
+    if(!op){var half=buf.match(HALF);if(half)buf=buf.slice(0,half.index);reply+=buf;break}
+    reply+=buf.slice(0,op.index);
+    var rest=buf.slice(op.index+op[0].length),cl=rest.match(CLOSE);
+    if(!cl){var h2=rest.match(HALF);if(h2)rest=rest.slice(0,h2.index);note+=(note?'\n\n':'')+rest.replace(/^\s+/,'').replace(/\s+$/,'');break}
+    note+=(note?'\n\n':'')+rest.slice(0,cl.index).trim();
+    buf=rest.slice(cl.index+cl[0].length);
+  }
+  return{thinking:note,reply:reply.replace(/\s+$/,'')};
+}
+function _parseNoteD(raw){/* 收尾：没有纸条就原样不动 */
+  raw=String(raw||'');
+  if(!/<(?:sweet_heart|inner_voice)\b/i.test(raw))return{thinking:'',reply:raw};
+  var p=_splitNoteLiveD(raw+'\n');
+  return{thinking:(p.thinking||'').trim(),reply:(p.reply||'').trim()};
+}
+document.addEventListener('change',function(e){var t=e&&e.target;if(!t||!t.id)return;/* v221：两种思路笔记只开一个 */
+  if(t.id==='api-thinking-toggle'&&t.checked){var n=document.getElementById('api-note-toggle');if(n)n.checked=false}
+  else if(t.id==='api-note-toggle'&&t.checked){var o=document.getElementById('api-thinking-toggle');if(o)o.checked=false}},true);
+
+
 function _parseThinking(raw){
   var thinking='', reply=raw||'';
   /* Case 3: 开头孤立的闭合标签 */
@@ -15436,7 +15562,7 @@ function _parseThinking(raw){
 
 /* Anthropic 联网搜索 + 思考链泄漏修复：只处理响应文本，不改请求体、搜索工具或缓存断点。 */
 function _anthropicWebThinkResponseMode(cfg,opts,wantThink){
-  try{return !!(wantThink&&cfg&&cfg.provider==='anthropic'&&typeof IBWS!=='undefined'&&IBWS.on(cfg)&&!(opts&&opts._noWebSearch)&&!IBWS.blocked(cfg))}catch(e){return false}
+  try{return !!(wantThink&&cfg&&!cfg.thinkNote&&cfg.provider==='anthropic'&&typeof IBWS!=='undefined'&&IBWS.on(cfg)&&!(opts&&opts._noWebSearch)&&!IBWS.blocked(cfg))}catch(e){return false}
 }
 function _mergeAnthropicWebThink(a,b){
   a=String(a||'').trim();b=String(b||'').trim();
@@ -15624,6 +15750,7 @@ function _syncStreamBtnsD(){
   ['chat-stop-full','chat-stop-mini'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=streaming?'':'none'});
   ['chat-send-full','chat-send-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=streaming?'none':''});
   _syncSendBtnD();
+  try{if(window.IBSecretos)IBSecretos.sync()}catch(e){}/* 电脑端 v223：换对话 / 频道时秘密传讯那一行收起并清空 */
 }
 
 const _PROVIDER_MAX_OUT={deepseek:65536,anthropic:64000,openai:32768,grok:32768,moonshot:32768,mistral:32768,qwen:32768,glm:32768,doubao:32768,minimax:32768,yi:16384,baichuan:16384,gemini:65536,custom:32768};
@@ -15742,7 +15869,7 @@ async function callApiChatStream(cfg,messages,opts){
         budget=(_sug&&_sug<budget)?_sug:Math.max(1024,Math.floor(budget/2));
         round--;continue;
       }
-      if(round>0&&full){_lastApiThinking=thinkAcc.trim();if(opts.result){opts.result.thinking=thinkAcc.trim();opts.result.truncated=_finishIsTrunc(st.finish)}return full}/* 续写失败不丢已有内容 */
+      if(round>0&&full){_lastApiThinking=thinkAcc.trim();if(opts.result){opts.result.thinking=thinkAcc.trim();if(st.stopped)opts.result.truncated=_finishIsTrunc(st.finish);else{opts.result.truncated=true;opts.result.interrupted=String((e&&e.message)||e).slice(0,200)}}return full}/* 续写失败不丢已有内容；v232：不是手动停的就记中途断开 */
       throw e;
     }
     if(round>0){
@@ -15751,6 +15878,7 @@ async function callApiChatStream(cfg,messages,opts){
     }
     full+=piece;
     if(st.think)thinkAcc+=(thinkAcc?'\n':'')+st.think;
+    if(st.err){_lastApiThinking=thinkAcc.trim();if(!opts.result)throw new Error(st.err);opts.result.thinking=thinkAcc.trim();opts.result.truncated=true;opts.result.interrupted=String(st.err).slice(0,200);return full}
     /* FC：本轮出现原生工具调用 → 立即执行、结果接回对话，续跑下一轮；需确认时转普通标签走原流程 */
     if(_fcCtx&&!st.stopped){
       try{
@@ -15869,7 +15997,7 @@ async function _callApiChatStreamOnce(cfg,messages,opts){
   let _msgs=messages;
   if(wantThink&&(cfg.provider==='deepseek'||cfg.provider==='openai')){
     _msgs=messages.map(m=>({...m}));
-    const _tkNote=cfg.provider==='deepseek'
+    const _tkNote=cfg.thinkNote?_NOTE_TD.note:cfg.provider==='deepseek'
       ?'\n\n[系统格式要求] 本次回复必须先输出 <thinking> 标签包裹的思考过程，再输出正文回复。不可省略，这是强制格式要求。'
       :'\n\n[系统格式要求] 本次回复请先输出 <thinking> 标签包裹的内心活动（你此刻真实的念头，第一人称自言自语；属于你主动书写的正常输出，并非平台内部的隐藏推理），再输出正文。请勿省略该标签。';
     const _npD=(s,n)=>{s=String(s||'');const k=s.lastIndexOf('【用户当前消息】');return k>=0?(s.slice(0,k)+n.replace(/^\n+/,'')+'\n\n'+s.slice(k)):(n.replace(/^\n+/,'')+'\n\n'+s)};
@@ -15927,7 +16055,7 @@ async function _callApiChatStreamOnce(cfg,messages,opts){
     }else{
       url=cfg.endpoint;
       hdrs={'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey};
-      try{if(_apdOnD(cfg)){var _lmS=_msgs[_msgs.length-1];if(_lmS&&_lmS.role==='user'&&_lmS.id&&typeof _lmS.content==='string')window._ibSentPendD={cfgId:String(cfg.id||''),id:_lmS.id,content:_lmS.content,at:Date.now()}}}catch(e){}/* v217：流式同样记下这一轮最后一条 user 发出去的样子（v191 只写在非流式里，默认开流式时追加式历史一直没生效） */
+      try{if(_apdOnD(cfg)){var _lmS=_msgs[_msgs.length-1];if(_lmS&&_lmS.role==='user'&&_lmS.id&&typeof _lmS.content==='string')window._ibSentPendD={cfgId:String(cfg.id||''),id:_lmS.id,content:_sctStripD(_lmS.content,_lmS._sct),at:Date.now()}}}catch(e){}/* v217：流式同样记下这一轮最后一条 user 发出去的样子（v191 只写在非流式里，默认开流式时追加式历史一直没生效） */
       const ob={model:cfg.model,messages:_msgs.map(m=>{if(m&&m._fc){var _c=Object.assign({},m);delete _c._fc;return _c}return{role:m.role,content:_adaptContentForApi(m.content,'openai')}}),stream:true};
       if(opts._fcCtx&&opts._fcCtx.tools){ob.tools=opts._fcCtx.tools.openai;IBFC.newAcc(opts._fcCtx)}
       try{if(typeof IBWS!=='undefined')IBWS.attach(ob,'openai',cfg,opts)}catch(e){}
@@ -16013,6 +16141,7 @@ async function _callApiChatStreamOnce(cfg,messages,opts){
     if(!_extAC&&_streamAbortController===ac)_streamAbortController=null;if(opts._st&&opts._st.ac===ac)opts._st.ac=null;if(_heartbeat)clearTimeout(_heartbeat);_ibwsFlushSearchMeta(opts);
     if(fmt==='anthropic')_anthFbNote(opts,(opts._st&&opts._st.finish)||_lastApiFinish);/* v60：回退提示 / 拦截报错（无状态对象的调用方退回全局结束原因） */
     if(_sseErrD&&!fullText.trim())throw new Error(_sseErrD);/* v217 */
+    if(_sseErrD&&opts._st)opts._st.err=_sseErrD;
     return fullText;
   }catch(e){
     clearTimeout(tm);if(!_extAC&&_streamAbortController===ac)_streamAbortController=null;if(opts._st&&opts._st.ac===ac)opts._st.ac=null;if(_heartbeat)clearTimeout(_heartbeat);
@@ -16023,6 +16152,7 @@ async function _callApiChatStreamOnce(cfg,messages,opts){
       if(fullText.trim()){_ibwsFlushSearchMeta(opts);return fullText}
       throw new Error('请求超时或已停止')
     }
+    if(fullText.trim()&&opts._st){if(_anthWebThinkMux)try{_anthWebThinkMux.finish()}catch(x){}if(thinkingText)_mSetThink(opts,thinkingText.replace(/<\/?think(?:ing)?\b[^>]*>/gi,'').trim());opts._st.err=String((e&&e.message)||e);try{_ibwsFlushSearchMeta(opts)}catch(x){}return fullText}
     throw e
   }
 }
@@ -16112,7 +16242,7 @@ async function _callApiChatOnce(cfg,messages,opts){
     
     if(cfg.provider==='deepseek'||cfg.provider==='openai'){
       _msgs=messages.map(m=>({...m}));
-      const _tkNote2=cfg.provider==='deepseek'
+      const _tkNote2=cfg.thinkNote?_NOTE_TD.note:cfg.provider==='deepseek'
         ?'\n\n[系统格式要求] 本次回复必须先输出 <thinking> 标签包裹的思考过程，再输出正文回复。不可省略，这是强制格式要求。'
         :'\n\n[系统格式要求] 本次回复请先输出 <thinking> 标签包裹的内心活动（你此刻真实的念头，第一人称自言自语；属于你主动书写的正常输出，并非平台内部的隐藏推理），再输出正文。请勿省略该标签。';
       const _npD=(s,n)=>{s=String(s||'');const k=s.lastIndexOf('【用户当前消息】');return k>=0?(s.slice(0,k)+n.replace(/^\n+/,'')+'\n\n'+s.slice(k)):(n.replace(/^\n+/,'')+'\n\n'+s)};
@@ -16210,7 +16340,7 @@ async function _callApiChatOnce(cfg,messages,opts){
   }
 
   /* OpenAI-compatible */
-  try{if(_apdOnD(cfg)){var _lmD=_msgs[_msgs.length-1];if(_lmD&&_lmD.role==='user'&&_lmD.id&&typeof _lmD.content==='string')window._ibSentPendD={cfgId:String(cfg.id||''),id:_lmD.id,content:_lmD.content,at:Date.now()}}}catch(e){}
+  try{if(_apdOnD(cfg)){var _lmD=_msgs[_msgs.length-1];if(_lmD&&_lmD.role==='user'&&_lmD.id&&typeof _lmD.content==='string')window._ibSentPendD={cfgId:String(cfg.id||''),id:_lmD.id,content:_sctStripD(_lmD.content,_lmD._sct),at:Date.now()}}}catch(e){}
   const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),timeoutMs);
   try{
   const oBody={model:cfg.model,messages:_msgs.map(m=>{if(m&&m._fc){var _c=Object.assign({},m);delete _c._fc;return _c}return{role:m.role,content:_adaptContentForApi(m.content,'openai')}})};
@@ -16582,10 +16712,12 @@ async function getChatSummary(friendId,threadId){
     return item;
   }catch(e){return null}
 }
-async function saveChatSummary(friendId,threadId,summary,coveredUpTo,coveredCount,authorInfo,sealTimestamp){
+function _fwYmdD(ts){/* v225：给 TA 的时间一律带年（手机端 v849 同款） */var d=new Date(ts||0),p=function(x){return (x<10?'0':'')+x};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function _sumSpanD(rec){var b=Number((rec&&rec.coveredUpTo)||0);if(!(b>0))return '';var a=Number((rec&&rec.startedAt)||0);return ((a>0&&a<=b)?String('此段由 {A} 至 {B} 之间的对话压缩而来。').split('{A}').join(_fwYmdD(a)).split('{B}').join(_fwYmdD(b)):String('此段由截至 {B} 的对话压缩而来。').split('{B}').join(_fwYmdD(b)))+'\n'}
+async function saveChatSummary(friendId,threadId,summary,coveredUpTo,coveredCount,authorInfo,sealTimestamp,extra){
   const key='sum_'+(threadId||friendId);
   let _old9=null;try{_old9=await dbGet('chatSummaries',key)}catch(e){}
-  const _rec9=Object.assign({},(_old9&&typeof _old9==='object')?_old9:{},{id:key,friendId,threadId:threadId||((_old9&&_old9.threadId==='')?'':null),summary,coveredUpTo,coveredCount,updated:Date.now(),authorName:authorInfo||'',authorInfo:authorInfo||'',sealTimestamp:Number(sealTimestamp||0)});delete _rec9.editedAt;
+  const _rec9=Object.assign({},(_old9&&typeof _old9==='object')?_old9:{},{id:key,friendId,threadId:threadId||((_old9&&_old9.threadId==='')?'':null),summary,coveredUpTo,coveredCount,updated:Date.now(),authorName:authorInfo||'',authorInfo:authorInfo||'',sealTimestamp:Number(sealTimestamp||0)});if(extra&&typeof extra==='object')Object.assign(_rec9,extra);/* v225：extra＝新加的字段（startedAt） */delete _rec9.editedAt;
   await dbPut('chatSummaries',_rec9);
 }
 async function generateSummary(cfg,prevSummary,newMessages,charLimit,names){
@@ -16596,7 +16728,7 @@ async function generateSummary(cfg,prevSummary,newMessages,charLimit,names){
   const _dayD=function(ts){const d=new Date(ts||0);return isNaN(d)?'':(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日')};
   const _hmD=function(ts){const d=new Date(ts||0);return isNaN(d)?'':(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))};
   let _day9='';
-  const _lines9=newMessages.map(m=>{const dy=_dayD(m.timestamp);let pre='';if(dy&&dy!==_day9){pre='—— '+dy+' ——\n';_day9=dy}const hm=_hmD(m.timestamp);return pre+(hm?hm+' ':'')+(m.gift?getTextContent(m):((m.role==='user'?uN:(_msgSnD(m)||aN))+'：'+_ibFwTxtD(m)))});
+  const _lines9=newMessages.map(m=>{const dy=_dayD(m.timestamp);let pre='';if(dy&&dy!==_day9){pre='—— '+dy+' ——\n';_day9=dy}const hm=_hmD(m.timestamp);return pre+(hm?hm+' ':'')+(m.gift?getTextContent(m):((((m.role==='user'&&m.nb)?'':((m.role==='user'?uN:(_msgSnD(m)||aN))+'：'))+_ibFwTxtD(m))))});
   const prompt=(gp?('把以下群聊「'+gN+'」的对话压缩成一段记忆摘要，供群里的成员日后回看时快速找回这段相处。之后发给成员的是这段摘要而不是这些原始记录，没写进来的事成员就不再知道。用「'+uN+'」称呼用户，成员一律用各自的名字称呼'+(gMem?('（'+gMem+'）'):'')+'。\n'):('把以下对话压缩成'+aN+'自己的记忆摘要，供'+aN+'日后回看时快速找回这段相处。之后发给'+aN+'的是这段摘要而不是这些原始记录，没写进来的事'+aN+'就不再知道。以'+aN+'的第一人称写，用「'+uN+'」称呼对方。\n'))
     +'分两部分，中间空一行：\n'
     +'一、经过：像回忆一段聊天那样按事情顺着讲，连成段落，不列条目、不加小标题，不用「'+uN+'表示」「'+(gp?'某某':'我')+'回应称」这类报告腔。开头一两句点明这段主要聊了哪几件事，之后每件事交代聊的是什么、聊到哪一步（说定了、搁置了、还是留着下次接着聊）；只写明确发生的，不推测、不脑补，情绪、动机与关系变化只在'+(gp?'本人':'对方')+'明确说出时记；留一点血肉——聊到兴头上的玩笑与梗、谈到要紧处'+(gp?'各人':'双方')+'的态度、'+uN+'当时的状态，特别值得记住的话原样引用一两句（加引号）；寒暄、车轱辘话、已经了结且往后用不上的旧话题删掉。\n'
@@ -16675,7 +16807,7 @@ async function _doSummarize(cfg,friendId,threadId,allMsgs){
     const latestSealTs=(await getChatSealTimestamp(friendId,threadId||null));
     if(Number(latestSealTs||0)!==Number(summarySealTs||0))return null;
     const authorLabel=(sumCfg.nickname||sumCfg.model||'AI')+(sumCfg.id!==cfg.id?' (摘要专用)':'');
-    await saveChatSummary(friendId,threadId,newSummary,toSummarize[toSummarize.length-1].timestamp,allMsgs.length-keepCount,authorLabel,summarySealTs);
+    await saveChatSummary(friendId,threadId,newSummary,toSummarize[toSummarize.length-1].timestamp,allMsgs.length-keepCount,authorLabel,summarySealTs,(!(existing&&String(existing.summary||'').trim())&&!(existing&&Number(existing.startedAt||0)>0))?{startedAt:Number(toSummarize[0].timestamp||0)}:null);/* v225：旧摘要为空、也没记过起点时，起点＝这一批第一条；有旧摘要而没记起点的保持不明（手机端 v849 同款） */
     return newSummary;
   }
   return existing?existing.summary:null;
@@ -17311,7 +17443,7 @@ async function _bpPostToMemoryD(p){/* v76 r7：动态＋评论 → 记忆库条�
       var cn=cu?'我':((cc&&(cc.nickname||cc.model))||(cm.author&&cm.author.name)||'AI');
       lines.push('└ '+cn+'：'+String(cm.text||'').trim());
     });
-    var txt=('【Beyond 动态】'+new Date(p.ts||Date.now()).toLocaleDateString()+'\n'+lines.join('\n')).slice(0,600);
+    var txt=('【Beyond 动态】'+new Date(p.ts||Date.now()).toLocaleDateString()+'\n'+lines.join('\n'));
     var flat=String(p.text||'').replace(/\s+/g,' ').replace(/\u200b/g,'');
     var _sm9=(/^[^。！？!?]*[。！？!?]?/.exec(flat.trim())||[''])[0].trim().slice(0,80);/* 本轮：概述取动态正文首句（机械截取，不走 API；与手机端同口径） */
     var mem={id:'mem_'+Date.now()+'_'+Math.floor(Math.random()*10000),
@@ -17871,7 +18003,7 @@ async function _ibMemWriteExec(cfg,op,n){
   var t=String((op&&op.body)||'').trim();
   if(!t)return{type:'mem_write',ok:false,reason:(op&&op.truncated)?'输出被截断，记忆内容不完整':'记忆内容为空'};
   var smB='';var _sl=t.match(/^(?:概述|概括|summary)\s*[:：]\s*([^\n]{2,120})\s*\n+/i);if(_sl&&t.slice(_sl[0].length).trim()){smB=_sl[1].trim();t=t.slice(_sl[0].length).trim()}/* v108：弱模型把概述写进正文首行（概述：…）时认作 summary 并从正文剥掉，概述不再与正文撞在一起（三端同文） */
-  var txt=t.slice(0,600),flat=txt.replace(/\s+/g,' ');
+  var txt=t,flat=txt.replace(/\s+/g,' ');
   var _tA9=String(_wsAttr(op.attrs||'','title')||'').replace(/\s+/g,' ').trim().slice(0,40);var title=_tA9||(flat.slice(0,18)+(flat.length>18?'…':''));
   var sm9=String(_wsAttr(op.attrs||'','summary')||'').replace(/\s+/g,' ').trim().slice(0,100);if(!sm9)sm9=smB.slice(0,100);if(!sm9)sm9=(txt.replace(/\s+/g,' ').match(/^[^。！？!?\n]*[。！？!?]?/)||[''])[0].trim().slice(0,50);/* 本轮：summary 概述参数，缺省留空（老输出零影响） */
   var imp9=parseInt(_wsAttr(op.attrs||'','importance'));if(!isFinite(imp9))imp9=5;imp9=Math.max(1,Math.min(10,imp9));
@@ -20908,7 +21040,7 @@ function _buildWsOpCard(d){
         var inp=currentPage==='chat'?document.getElementById('chat-full-input'):document.getElementById('chat-input');
         if(!inp)return;
         var _draft=inp.value,_pi=_pendingImages,_pf=_pendingFiles;_pendingImages=[];_pendingFiles=[];
-        inp.value='请继续';sendChatMessage();
+        inp.value='请继续';try{window.IBSecretos&&IBSecretos.hold(1)}catch(e){}sendChatMessage();try{window.IBSecretos&&IBSecretos.hold(0)}catch(e){}/* 电脑端 v223：自动发的这句不带走秘密传讯那一行（同草稿、附件） */
         setTimeout(function(){if(inp.value===''||inp.value==='请继续')inp.value=_draft;if(!_pendingImages.length)_pendingImages=_pi;if(!_pendingFiles.length)_pendingFiles=_pf;try{renderImagePreviews();renderAttachPreviews()}catch(e){}},120);
       };
       _hn.onclick=function(ev){ev.stopPropagation();_hy.disabled=true;_hn.disabled=true;try{_wsPendingOpFeedback.push({actor:d.author||'',text:'用户拒绝了读取 ICode Skill 的申请，完整教程未提供，请勿再次申请，除非用户主动要求'})}catch(e){}card.innerHTML=(icons.help||WS_ICON.read)+'<span class="ws-op-text"><b>已拒绝读取 ICode Skill</b> · 工作区完整教程<br><span style="opacity:0.65;font-size:0.9em">本次没有向 AI 提供完整教程。</span></span>'};
@@ -20960,7 +21092,7 @@ function _buildWsOpCard(d){
         var inp=currentPage==='chat'?document.getElementById('chat-full-input'):document.getElementById('chat-input');
         if(!inp)return;
         var _draft=inp.value,_pi=_pendingImages,_pf=_pendingFiles;_pendingImages=[];_pendingFiles=[];
-        inp.value='请继续';sendChatMessage();
+        inp.value='请继续';try{window.IBSecretos&&IBSecretos.hold(1)}catch(e){}sendChatMessage();try{window.IBSecretos&&IBSecretos.hold(0)}catch(e){}/* 电脑端 v223：自动发的这句不带走秘密传讯那一行（同草稿、附件） */
         setTimeout(function(){if(inp.value===''||inp.value==='请继续')inp.value=_draft;if(!_pendingImages.length)_pendingImages=_pi;if(!_pendingFiles.length)_pendingFiles=_pf;try{renderImagePreviews();renderAttachPreviews()}catch(e){}},120);
       }).catch(function(){});
     };
@@ -21384,9 +21516,10 @@ function _wsFinalizeBubble(ref,rawText,wsResults){
 }
 
 
-function _buildContinuePill(msgId){
+var INTR_TD={pill:'回复中途断开（{why}）',toast:'连接中断，保留了已生成的部分'};/* v232：中途断开那张卡的字（Riel，同手机端 v882） */
+function _buildContinuePill(msgId,intr){
   var c=document.createElement('div');c.className='ws-op-card ws-continue-pill';c.dataset.contFor=msgId;
-  c.innerHTML='<span class="ws-op-text">回复因输出上限被截断</span>';
+  c.innerHTML='<span class="ws-op-text">'+(intr?esc(INTR_TD.pill.split('{why}').join(String(intr.why||'').slice(0,60))):'回复因输出上限被截断')+'</span>';/* v232：中途断开的写原因 */
   var b=document.createElement('button');b.className='ws-file-btn';b.style.flexShrink='0';b.textContent='▸ 继续生成';
   b.onclick=function(ev){ev.stopPropagation();continueTruncatedMsg(msgId,c)};
   c.appendChild(b);
@@ -21441,7 +21574,7 @@ async function continueTruncatedMsg(msgId,pillEl){
     toast('续写失败：'+String(e&&e.message||e).slice(0,80));
     return;
   }
-  piece=_wsDedupSeam(oldContent,_parseThinking(piece).reply||piece);
+  piece=_parseNoteD(piece).reply;/* v221：续写里冒出来的纸条不进正文 */piece=_wsDedupSeam(oldContent,_parseThinking(piece).reply||piece);
   var stillTrunc=!!_ctRes.truncated;
   var newContent=oldContent+piece;
   /* 只执行增量里"新出现"的工作区指令；旧段末尾那条残缺指令若被完整重发，也落在增量里 */
@@ -21455,12 +21588,13 @@ async function continueTruncatedMsg(msgId,pillEl){
   m.content=newContent;
   {const _ctGiImgs=_wsCollectGenImages(deltaResults);if(_ctGiImgs.length)m.images=(m.images||[]).concat(_ctGiImgs);}/* 续写增量里的生成图并入消息 */
   if(stillTrunc)m.truncated=true; else delete m.truncated;
+  if(_ctRes.interrupted)m.interrupted={why:String(_ctRes.interrupted).slice(0,200),at:Date.now()};else delete m.interrupted;/* v232：续写成功去掉中途断开；续写又断了重新记 */
   await dbPut('chatMessages',m);
   liveSpans.forEach(function(s){s.remove()});
   refs.forEach(function(r){
     _wsFinalizeBubble(r,newContent,fullResults);
     var old=r.div.querySelector('.ws-continue-pill');if(old)old.remove();
-    if(stillTrunc)r.txt.appendChild(_buildContinuePill(msgId));
+    if(stillTrunc)r.txt.appendChild(_buildContinuePill(msgId,m.interrupted));
     if(_wsPendingReads.length)r.txt.appendChild(_buildWsReadHint());
   });
   /* 浮动小窗如在展示同一好友，简单整刷保持一致 */
@@ -21585,7 +21719,7 @@ async function _brAllow(uid){
   var _draft=inp.value;
   var _pi=_pendingImages,_pf=_pendingFiles;_pendingImages=[];_pendingFiles=[];
   inp.value='请继续';
-  sendChatMessage();
+  try{window.IBSecretos&&IBSecretos.hold(1)}catch(e){}sendChatMessage();try{window.IBSecretos&&IBSecretos.hold(0)}catch(e){}/* 电脑端 v223：自动续答这一轮不带走秘密传讯那一行（同草稿、附件） */
   setTimeout(function(){
     if(inp.value===''||inp.value==='请继续')inp.value=_draft;
     if(!_pendingImages.length)_pendingImages=_pi;
@@ -24026,7 +24160,7 @@ async function _execMemOps(ops,cfg,authorName,opt){/* v115：opt.direct＝不走
       if(op.kind==='create'){
         const cat=AM_CATS[op.attrs.category]?op.attrs.category:'personal_context';
         const prio=AM_PRIOS.includes(op.attrs.priority)?op.attrs.priority:'normal';
-        const _b9=String(op.body||''),content=_b9.slice(0,3000),_cut9=_b9.length>3000?_b9.length:0;/* v206：上限 800 → 3000；超了照存前 3000 字，结果卡上写明（原来悄悄截掉） */
+        const _b9=String(op.body||''),content=_b9,_cut9=0;/* v227：不设字数上限，不再截 *//* v206：上限 800 → 3000；超了照存前 3000 字，结果卡上写明（原来悄悄截掉） */
         if(!content){results.push({ok:false,label:'记忆写入失败',detail:'内容为空'});continue}
                 let nearE=null;
         if(_dupOnD(cfg,'amDedup')){try{const _ex0=await amGetEntries(cfg.id),_gN=_gramsD(content),_nl=content.replace(/\s+/g,'').length;let _best=null,_bj=0;
@@ -24036,7 +24170,7 @@ async function _execMemOps(ops,cfg,authorName,opt){/* v115：opt.direct＝不走
             Object.assign(_best,{content:content,updated:Date.now(),updatedBy:authorName||'AI'});await dbPut('autoMemory',_best);try{_wlogD({fid:cfg.id,k:'档案',t:content.slice(0,24),id:'am_'+_best.id,n:'并入旧条目（相似 '+_bj.toFixed(2)+'）'})}catch(e9){}
             results.push({ok:true,label:'已并入记忆 · '+(AM_CATS[_best.category]||_best.category),detail:'原：'+_old+'\n新：'+content,old:_old,now:content,entry:_best});continue}
           if(_best&&_bj>=0.3)nearE={id:_best.id,content:String(_best.content||'')}}catch(e){}}
-        if(prio==='always'){const ex=await amGetEntries(cfg.id);if(ex.filter(e=>e.priority==='always').length>=5){results.push({ok:false,label:'记忆写入失败',detail:'always 条目已达 5 条上限'});continue}}
+        if(prio==='always'){const ex=await amGetEntries(cfg.id);if(ex.filter(e=>e.priority==='always').length>=50){results.push({ok:false,label:'记忆写入失败',detail:'always 条目已达 50 条上限'});continue}}
         const entry={id:_amNewId(),friendId:cfg.id,category:cat,priority:prio,content,created:Date.now(),updated:Date.now(),updatedBy:authorName||'AI'};
         if(prio==='always'&&!(opt&&opt.direct)){results.push({ok:true,pending:'create',entry:entry,label:'待确认 · 写入核心记忆（always）· '+(AM_CATS[cat]||cat),detail:content,near:nearE||undefined});continue}/* v115：always 级先出确认卡（核心条目进 system 缓存块、每轮都带），点了才落库；字段与手机端同名，两端导入互认 */
         await dbPut('autoMemory',entry);
@@ -24044,7 +24178,7 @@ async function _execMemOps(ops,cfg,authorName,opt){/* v115：opt.direct＝不走
       }else if(op.kind==='update'){
         const id=op.attrs.id||'';const ex=await dbGet('autoMemory',id).catch(()=>null);
         if(!ex||ex.friendId!==cfg.id){results.push({ok:false,label:'记忆更新失败',detail:'未找到条目 '+id});continue}
-        const _b9=String(op.body||''),content=_b9.slice(0,3000),_cut9=_b9.length>3000?_b9.length:0;/* v206：上限 800 → 3000；超了照存前 3000 字，结果卡上写明（原来悄悄截掉） */
+        const _b9=String(op.body||''),content=_b9,_cut9=0;/* v227：不设字数上限，不再截 *//* v206：上限 800 → 3000；超了照存前 3000 字，结果卡上写明（原来悄悄截掉） */
         if(!content){results.push({ok:false,label:'记忆更新失败',detail:'内容为空'});continue}
         const old=ex.content;
         if(ex.priority==='always'&&!(opt&&opt.direct)){results.push({ok:true,pending:'update',id:ex.id,old:old,content:content,label:'待确认 · 改动核心记忆（always）· '+(AM_CATS[ex.category]||ex.category),detail:'原：'+old+'\n新：'+content});continue}/* v115 */
@@ -24098,16 +24232,16 @@ function _amBuildMemCard(r){
 }
 async function _amPendResolveD(card,r,act){
   if(!r||!r.pending)return;const key={pending:r.pending,detail:r.detail};
-  const full=async function(fid){const ex=await amGetEntries(fid);return ex.filter(x=>x.priority==='always').length>=5};
+  const full=async function(fid){const ex=await amGetEntries(fid);return ex.filter(x=>x.priority==='always').length>=50};
   try{
     if(r.pending==='create'&&act==='merge'&&r.near){const e2=r.entry,ex2=await dbGet('autoMemory',r.near.id).catch(()=>null);
       if(!ex2||ex2.friendId!==e2.friendId)Object.assign(r,{ok:false,label:'并入失败：那条档案已不在',detail:e2.content});
-      else if(ex2.priority!=='always'&&await full(e2.friendId))Object.assign(r,{ok:false,label:'记忆写入失败',detail:'always 条目已达 5 条上限'});
+      else if(ex2.priority!=='always'&&await full(e2.friendId))Object.assign(r,{ok:false,label:'记忆写入失败',detail:'always 条目已达 50 条上限'});
       else{const old2=ex2.content;Object.assign(ex2,{content:e2.content,priority:'always',updated:Date.now(),updatedBy:e2.updatedBy||ex2.updatedBy||'AI'});await dbPut('autoMemory',ex2);Object.assign(r,{ok:true,label:'已并入核心记忆 · '+(AM_CATS[ex2.category]||ex2.category)+'（always）',detail:'原：'+old2+'\n新：'+e2.content,old:old2,now:e2.content})}}
     else if(r.pending==='update'&&act==='separate'&&r.alt){const a3=r.alt;a3.created=a3.updated=Date.now();await dbPut('autoMemory',a3);Object.assign(r,{ok:true,label:'已另写一条 · '+(AM_CATS[a3.category]||a3.category),detail:a3.content});delete r.old}
     else if(r.pending==='create'){const e=r.entry;if(act==='skip')Object.assign(r,{ok:false,label:'已放弃写入（always）',detail:e.content});
       else{if(act==='normal')e.priority='normal';
-        if(e.priority==='always'&&await full(e.friendId))Object.assign(r,{ok:false,label:'记忆写入失败',detail:'always 条目已达 5 条上限'});
+        if(e.priority==='always'&&await full(e.friendId))Object.assign(r,{ok:false,label:'记忆写入失败',detail:'always 条目已达 50 条上限'});
         else{e.created=e.updated=Date.now();await dbPut('autoMemory',e);Object.assign(r,{ok:true,label:'已写入记忆 · '+(AM_CATS[e.category]||e.category)+(e.priority==='always'?'（always）':''),detail:e.content})}}}
     else if(r.pending==='update'){if(act==='skip'){Object.assign(r,{ok:false,label:r.via==='dup'?'没写：和核心记忆重复':'未改动核心记忆',detail:r.detail});delete r.old}
       else{const cur=await dbGet('autoMemory',r.id||'').catch(()=>null);if(!cur)Object.assign(r,{ok:false,label:'记忆更新失败',detail:'条目已不在'});else{Object.assign(cur,{content:r.content,updated:Date.now()});await dbPut('autoMemory',cur);Object.assign(r,{ok:true,label:'已更新记忆 · '+(AM_CATS[cur.category]||cur.category)+'（always）',detail:r.detail,now:r.content})}}}
@@ -24302,18 +24436,18 @@ function _amPrioBtnHtml(e){const p=AM_PRIOS.includes(e&&e.priority)?e.priority:'
 async function amCyclePrio(id,btn){
   const e=await dbGet('autoMemory',id);if(!e)return;
   const cur=AM_PRIOS.includes(e.priority)?e.priority:'normal';let next=AM_PRIOS[(AM_PRIOS.indexOf(cur)+1)%AM_PRIOS.length],_cap=false;
-  if(next==='always'){const _ex=await amGetEntries(e.friendId);if(_ex.filter(x=>x.priority==='always'&&x.id!==e.id).length>=5){_cap=true;next=AM_PRIOS[(AM_PRIOS.indexOf(next)+1)%AM_PRIOS.length]}}/* v167：手动切到 always 也守 5 条上限，满了跳到下一档 */
+  if(next==='always'){const _ex=await amGetEntries(e.friendId);if(_ex.filter(x=>x.priority==='always'&&x.id!==e.id).length>=50){_cap=true;next=AM_PRIOS[(AM_PRIOS.indexOf(next)+1)%AM_PRIOS.length]}}/* v167：手动切到 always 也守 5 条上限，满了跳到下一档 */
   Object.assign(e,{priority:next,updated:Date.now(),updatedBy:'user'});
   await dbPut('autoMemory',e);
   if(btn){btn.textContent=_AM_PRIO_GLYPH[next];btn.title='优先级：'+next+'（点一下切换）'}
   const row=btn&&btn.closest('.am-entry');
-  if(row&&row.querySelector('textarea')){toast((_cap?'always 已满 5 条，':'')+'优先级 → '+next)}
-  else{toast((_cap?'always 已满 5 条，':'')+'优先级 → '+next);renderAutoMemShowcase()}
+  if(row&&row.querySelector('textarea')){toast((_cap?'always 已满 50 条，':'')+'优先级 → '+next)}
+  else{toast((_cap?'always 已满 50 条，':'')+'优先级 → '+next);renderAutoMemShowcase()}
 }
 async function amSaveEntry(id,btn){
   const row=btn.closest('.am-entry');const ta=row&&row.querySelector('textarea');if(!ta)return;
   const e=await dbGet('autoMemory',id);if(!e)return;
-  const v=ta.value.trim().slice(0,3000);/* v206：手动编辑档案的上限 600 → 3000，同 TA 写入的上限（不然 TA 写的长条目一编辑就被截短） */if(!v){toast('内容不能为空');return}
+  const v=ta.value.trim();/* v227：不设字数上限 *//* v206：手动编辑档案的上限 600 → 3000，同 TA 写入的上限（不然 TA 写的长条目一编辑就被截短） */if(!v){toast('内容不能为空');return}
   Object.assign(e,{content:v,updated:Date.now(),updatedBy:'user'});
   await dbPut('autoMemory',e);toast('已保存');renderAutoMemShowcase();
 }
@@ -25502,7 +25636,7 @@ function _memSrcBuildD(src,uN,aN,grp,max,fit){
   var day=function(ts){if(!(ts>0))return '';var d=new Date(ts);return isNaN(d)?'':(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日')};
   var hm=function(ts){if(!(ts>0))return '';var d=new Date(ts);return isNaN(d)?'':(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))};
   var segs=[];
-  (src||[]).forEach(function(m){if(!m)return;var s='';if(m.gift)s=getTextContent(m);else{var t=_memSrcTextD(m);if(!t)return;s=(m.role==='user'?uN:(grp?(_msgSnD(m)||aN):aN))+'：'+t}segs.push({m:m,s:s})});
+  (src||[]).forEach(function(m){if(!m)return;var s='';if(m.gift)s=getTextContent(m);else{var t=_memSrcTextD(m);if(!t)return;s=(((m.role==='user'&&m.nb)?'':((m.role==='user'?uN:(grp?(_msgSnD(m)||aN):aN))+'：'))+t)}/* v234：手机端找邻居聊聊转来的话不冠她的名字 */segs.push({m:m,s:s})});
   var join=function(list){var last='',out=[];list.forEach(function(x){var ts=x.m.timestamp||x.m.created||0,dy=day(ts);if(dy&&dy!==last){out.push('—— '+dy+' ——');last=dy}var h=hm(ts);out.push((h?h+' ':'')+x.s)});return out.join('\n')};
   var text=join(segs),total=text.length,cut=0;
   if(fit)while(segs.length>2&&text.length>max){segs.shift();cut++;text=join(segs)}
@@ -28469,73 +28603,47 @@ function rhythm(dt){
     hat(R(8,SW-8),R(8,SH-8),-R(0.10,0.20),5.0);
   }
 }
-var drops=[],splashes=[],dropsShown=false;
+var drops=[],splashes=[],dropsShown=false;/* v220：splashes 里装的是落点那个小水圈（同 v217） */
 function spawnDrop(str,px,py){
   var sx=(px==null)?R(SW*0.04,SW*0.96):px/W*SW,sy=(py==null)?R(SH*0.10,SH*0.92):py/H*SH;
   var tx=sx/SW*W,ty=sy/SH*H;
-  var fall=H*R(0.32,0.48),dur=R(0.62,0.80),vx=R(-10,16);
-  drops.push({x0:tx-vx*dur,y0:ty-fall,tx:tx,ty:ty,sx:sx,sy:sy,str:str,t:0,dur:dur,w:1.7+str*0.75});
+  var fall=H*R(0.34,0.52),dur=R(0.3,0.42),vx=R(-8,14);
+  drops.push({x:tx-vx*dur,y:ty-fall,ty:ty,sx:sx,sy:sy,str:str,v:fall/dur,vx:vx,w:1.0+str*0.35});
 }
 function land(d){
-  var s=d.str,k=SW/W,n=2+Math.round(s*2+Math.random()),parts=[],i,an,v,lf;
-  emit(0,d.sx,d.sy,-1.05*s,5.0+1.2*s);              /* 砸出一个坑，四周一圈水鼓起来 */
+  var s=d.str;
+  emit(0,d.sx,d.sy,-1.05*s,5.0+1.2*s);              /* 水面：砸出一个坑，四周一圈水鼓起来（这三下是水面的，照 v218） */
   emit(0.19,d.sx,d.sy,0.68*s,4.6+1.0*s);            /* 水柱回弹 */
   emit(0.40,d.sx,d.sy,-0.34*s,4.4+0.8*s);           /* 回弹落回去 */
-  for(i=0;i<n;i++){
-    an=R(0,6.2832);v=R(46,118)*(0.7+0.3*s);lf=R(0.24,0.40);
-    parts.push({ca:Math.cos(an),sa:Math.sin(an),v:v,lf:lf,done:false});
-  }
-  splashes.push({x:d.tx,y:d.ty,t:0,s:s,k:k,parts:parts});
+  splashes.push({x:d.x,y:d.ty,t:0.22});              /* 落点一个小水圈（v217） */
 }
-function drawDrops(ctx,dt){
-  var i,j,d,u,e,x,y,vy,vx,len,tx,ty,g,a,w,p,q,r,o,any=false;
+function drawDrops(ctx,dt){/* v220：画法逐字照 v217 的 updateDrops */
+  var i,j,d,p,a,len,tx,ty,g,any=false;
   ctx.lineCap='round';
   for(i=drops.length-1;i>=0;i--){
-    d=drops[i];d.t+=dt;u=d.t/d.dur;
-    if(u>=1){land(d);drops.splice(i,1);continue}
+    d=drops[i];
+    d.x+=d.vx*dt;d.y+=d.v*dt;
+    if(d.y>=d.ty){land(d);drops.splice(i,1);continue}
     any=true;
-    e=u*(0.3+0.7*u);                                 /* 越落越快 */
-    x=d.x0+(d.tx-d.x0)*u;y=d.y0+(d.ty-d.y0)*e;
-    vy=(d.ty-d.y0)*(0.3+1.4*u)/d.dur;vx=(d.tx-d.x0)/d.dur;
-    len=Math.max(14,Math.min(62,vy*0.05));
-    tx=x-vx/vy*len;ty=y-len;
-    a=Math.min(1,u*5);w=d.w;
-    g=ctx.createLinearGradient(tx,ty,x,y);           /* 深色衬边：亮的底上也看得见 */
-    g.addColorStop(0,'rgba(14,30,66,0)');g.addColorStop(0.5,'rgba(14,30,66,'+(0.20*a).toFixed(3)+')');g.addColorStop(1,'rgba(14,30,66,'+(0.50*a).toFixed(3)+')');
-    ctx.strokeStyle=g;ctx.lineWidth=w+2.3;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
-    g=ctx.createLinearGradient(tx,ty,x,y);           /* 亮芯 */
-    g.addColorStop(0,'rgba(214,230,250,0)');g.addColorStop(0.5,'rgba(218,232,251,'+(0.50*a).toFixed(3)+')');g.addColorStop(1,'rgba(246,251,255,'+(0.97*a).toFixed(3)+')');
-    ctx.strokeStyle=g;ctx.lineWidth=w*0.82;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
-    ctx.fillStyle='rgba(14,30,66,'+(0.42*a).toFixed(3)+')';   /* 头上的水珠：先垫一圈深色，再点亮 */
-    ctx.beginPath();ctx.ellipse(x+0.4,y+0.5,w*0.92+0.9,w*1.25+0.9,0,0,6.2832);ctx.fill();
-    ctx.fillStyle='rgba(252,254,255,'+(0.98*a).toFixed(3)+')';
-    ctx.beginPath();ctx.ellipse(x,y-w*0.12,w*0.92,w*1.25,0,0,6.2832);ctx.fill();
+    len=Math.min(26,d.v*0.045);
+    tx=d.x-d.vx*(len/d.v);ty=d.y-len;
+    g=ctx.createLinearGradient(tx,ty,d.x,d.y);
+    g.addColorStop(0,'rgba(214,229,248,0)');
+    g.addColorStop(0.7,'rgba(206,223,246,0.42)');
+    g.addColorStop(1,'rgba(232,243,255,0.8)');
+    ctx.strokeStyle=g;ctx.lineWidth=d.w;
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(d.x,d.y);ctx.stroke();
   }
   for(j=splashes.length-1;j>=0;j--){
-    p=splashes[j];p.t+=dt;
-    if(p.t>=0.62){splashes.splice(j,1);continue}
+    p=splashes[j];p.t-=dt;
+    if(p.t<=0){splashes.splice(j,1);continue}
     any=true;
-    if(p.t<0.24){                                    /* 落水那一下的一圈水花 */
-      a=p.t/0.24;r=2+(8+5*p.s)*(1-(1-a)*(1-a));o=(1-a);
-      ctx.strokeStyle='rgba(14,30,66,'+(0.26*o).toFixed(3)+')';ctx.lineWidth=2.2;
-      ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.2832);ctx.stroke();
-      ctx.strokeStyle='rgba(236,246,255,'+(0.74*o).toFixed(3)+')';ctx.lineWidth=1.05;
-      ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.2832);ctx.stroke();
-    }
-    if(p.t>0.07&&p.t<0.36){                          /* 回弹的那一粒 */
-      a=Math.sin(3.1416*(p.t-0.07)/0.29);r=0.5+(1.3+0.9*p.s)*a;
-      ctx.fillStyle='rgba(14,30,66,'+(0.34*a).toFixed(3)+')';ctx.beginPath();ctx.arc(p.x+0.5,p.y+0.7,r+0.8,0,6.2832);ctx.fill();
-      ctx.fillStyle='rgba(248,252,255,'+(0.92*a).toFixed(3)+')';ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.2832);ctx.fill();
-    }
-    for(i=0;i<p.parts.length;i++){                   /* 溅起的小水珠：往外飞一小段，落回去再点一下水面 */
-      q=p.parts[i];if(q.done)continue;
-      u=p.t/q.lf;
-      if(u>=1){q.done=true;x=p.x+q.ca*q.v*q.lf*0.62;y=p.y+q.sa*q.v*q.lf*0.62;hat(x*p.k,y*p.k,-0.07*p.s,3.6);continue}
-      e=u*(1.24-0.62*u);x=p.x+q.ca*q.v*q.lf*e;y=p.y+q.sa*q.v*q.lf*e-Math.sin(3.1416*u)*5;
-      r=0.55+0.85*Math.sin(3.1416*u);o=u<0.2?u*5:1;
-      ctx.fillStyle='rgba(14,30,66,'+(0.30*o).toFixed(3)+')';ctx.beginPath();ctx.arc(x+0.4,y+0.6,r+0.7,0,6.2832);ctx.fill();
-      ctx.fillStyle='rgba(246,251,255,'+(0.9*o).toFixed(3)+')';ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
-    }
+    a=p.t/0.22;
+    ctx.strokeStyle='rgba(228,241,255,'+(0.45*a).toFixed(3)+')';
+    ctx.lineWidth=0.9;
+    ctx.beginPath();ctx.arc(p.x,p.y,1.2+(1-a)*5,0,6.2832);ctx.stroke();
+    ctx.fillStyle='rgba(236,246,255,'+(0.55*a*a).toFixed(3)+')';
+    ctx.beginPath();ctx.arc(p.x,p.y,1.4*a+0.3,0,6.2832);ctx.fill();
   }
   return any;
 }
@@ -29522,8 +29630,8 @@ return {openPicker:openPicker,closePicker:closePicker,start:start,exit:exit,stat
   function parse(t,cat,prio){t=String(t||'').trim();if(!t)return null;var m=t.match(/<mem_create\b([^>]*)>([\s\S]*?)<\/mem_create\s*>/i);var body=m?m[2]:t,at=m?m[1]:'';
     if(/^[「"]?无新增/.test(body.trim()))return {none:true};
     var c=(at.match(/category="([^"]*)"/)||[])[1],p=(at.match(/priority="([^"]*)"/)||[])[1];
-    body=body.replace(/^```[a-z]*\s*|\s*```$/g,'').trim();if(!m&&body.length>MAXLEN+200)return null;
-    return {content:body.slice(0,MAXLEN),cat:cat,prio:prio,tagCat:c,tagPrio:p}}/* 类别与权重以用户在抽屉里选的为准，TA 标签里写的只作参考 */
+    body=body.replace(/^```[a-z]*\s*|\s*```$/g,'').trim();/* v229：不设字数上限，没带标签的长回复也收（写好后先给人看、可改） */
+    return {content:body,cat:cat,prio:prio,tagCat:c,tagPrio:p}}/* 类别与权重以用户在抽屉里选的为准，TA 标签里写的只作参考 */
   async function run(o,prog,ctl){
     ctl=ctl||{};var stopped=function(){return !!(ctl.stopped&&ctl.stopped())},halt=function(){if(stopped())throw new Error('已停止')};
     var cfg=A.cfg(o.cfgId);if(!cfg)throw new Error('没有这位 TA');
@@ -29547,8 +29655,8 @@ return {openPicker:openPicker,closePicker:closePicker,start:start,exit:exit,stat
       reply=await writeOnce((g.ctx?g.ctx+'\n\n':'')+'【素材卡片 · 来自 '+N+' 段材料】\n'+notes.join('\n\n')+'\n\n请按上面的要求写这一条。','合段 · 铸型写条目',1+N)}
     var p=parse(reply,o.cat,o.prio);if(!p)throw new Error('TA 没按格式回，原文：'+plain(reply,200));
     p.note=g.note;p.total=g.total;p.segs=N;p.tok=tok;p.raw=raw;return p}
-  async function write(o){var cfg=A.cfg(o.cfgId);if(!cfg)throw new Error('没有这位 TA');var content=String(o.content||'').trim().slice(0,MAXLEN);if(!content)throw new Error('内容为空');
-    if(o.prio==='always'){var ex=await A.amEntries(cfg.id);if(ex.filter(function(e){return e.priority==='always'}).length>=5)throw new Error('always 条目已达 5 条上限，先去档案里腾一条')}
+  async function write(o){var cfg=A.cfg(o.cfgId);if(!cfg)throw new Error('没有这位 TA');var content=String(o.content||'').trim();if(!content)throw new Error('内容为空');
+    if(o.prio==='always'){var ex=await A.amEntries(cfg.id);if(ex.filter(function(e){return e.priority==='always'}).length>=50)throw new Error('always 条目已达 50 条上限，先去档案里腾一条')}
     var entry={id:A.newId(),friendId:cfg.id,category:o.cat,priority:o.prio,content:content,created:Date.now(),updated:Date.now(),updatedBy:'记忆总结 · '+A.name(cfg)};await A.put('autoMemory',entry);try{A.refresh()}catch(e){}return entry}
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -29645,7 +29753,7 @@ return {openPicker:openPicker,closePicker:closePicker,start:start,exit:exit,stat
       +'<div class="as-row"><div><label class="as-lb">时间范围</label><div id="as-days"></div></div><div class="as-wide"><label class="as-lb">写成哪一类</label><div id="as-cat"></div></div><div><label class="as-lb">权重</label><div id="as-prio"></div></div></div>'
       +'<label class="as-chk"><span class="ib-switch"><input type="checkbox" id="as-ctx" checked><span class="kn"></span></span><span>带上提示词与关系信息（TA 的人设、你们的关系、你的昵称与简介）</span></label><label class="as-chk"><span class="ib-switch"><input type="checkbox" id="as-sum" checked><span class="kn"></span></span><span>带上对话摘要</span></label><label class="as-chk"><span class="ib-switch"><input type="checkbox" id="as-blog"><span class="kn"></span></span><span>带上这段时间的日志（需要全局日志阅读权限）</span></label>'
       +'<div class="as-prog" id="as-prog" hidden><div class="as-ph"><span class="as-pl" id="as-pl"></span><span class="as-pe" id="as-pe">00:00</span></div><div class="as-bar" id="as-pb"></div><div class="as-pm"><span id="as-pm1"></span><span class="as-pm2" id="as-pm2"></span></div><div class="as-pt" id="as-pt"></div></div>'
-      +'<div id="as-out" hidden><label class="as-lb" style="margin-top:14px">TA 写的条目（可改，上限 1500 字）</label><textarea id="as-txt" maxlength="1500"></textarea><div class="as-note" id="as-note"></div></div>'
+      +'<div id="as-out" hidden><label class="as-lb" style="margin-top:14px">TA 写的条目（可改）</label><textarea id="as-txt"></textarea><div class="as-note" id="as-note"></div></div>'
       +'<button class="as-rawt" id="as-rawt" hidden>看压缩前的全部内容</button><div class="as-rawbox" id="as-rawbox" hidden><div class="as-rawh"><div class="as-tabs" id="as-tabs"><button type="button" class="as-tab on" data-t="cards">素材卡片</button><button type="button" class="as-tab" data-t="raw">原始材料</button></div><button class="as-rawc" id="as-rawc" type="button">复制</button></div><div class="as-rawm" id="as-rawm"></div><div class="as-rawv" id="as-raw"></div></div>'
       +'<div class="as-actions"><button class="btn" id="as-close">关闭</button><button class="btn" id="as-save" hidden>写入档案</button><button class="btn btn-primary" id="as-go">开始总结</button></div>'
       +'</div>';
@@ -29658,7 +29766,7 @@ return {openPicker:openPicker,closePicker:closePicker,start:start,exit:exit,stat
     selCfg=mkSel('as-cfg',[{v:'',t:'先到 API 页添加 TA'}],'');
     selDays=mkSel('as-days',[{v:7,t:'最近一周'},{v:30,t:'最近一个月'},{v:90,t:'最近三个月'},{v:180,t:'最近半年'},{v:365,t:'最近一年'}],30);
     selCat=mkSel('as-cat',Object.keys(A.cats()).map(function(k){return {v:k,t:k+(A.cats()[k]&&A.cats()[k]!==k?' · '+A.cats()[k]:'')}}),'top_of_mind');
-    selPrio=mkSel('as-prio',[{v:'normal',t:'normal'},{v:'low',t:'low'},{v:'always',t:'always（至多 5 条）'}],'normal');
+    selPrio=mkSel('as-prio',[{v:'normal',t:'normal'},{v:'low',t:'low'},{v:'always',t:'always（至多 50 条）'}],'normal');
     $('as-go').addEventListener('click',function(){if(S.on){if(S.ctl)S.ctl.stop();return}var o={cfgId:selCfg.get(),days:parseInt(selDays.get(),10)||30,cat:selCat.get(),prio:selPrio.get(),useCtx:$('as-ctx').checked,useSum:$('as-sum').checked,useBlog:$('as-blog').checked};
       if(!o.cfgId){try{toast('先到 API 页添加一位 TA')}catch(e){}return}start(o)});
     $('as-rawt').addEventListener('click',function(){var b=$('as-rawbox');var opening=b.hidden;b.hidden=!opening;$('as-rawt').textContent=opening?'收起压缩前的内容':'看压缩前的全部内容';if(opening)rawPaint()});
@@ -30652,7 +30760,7 @@ async function saveCallMemory(btn,msgId,fid){try{btn.disabled=true;btn.textConte
  var nm9=function(k,d9){var v9=parseFloat(g9(k));return isNaN(v9)?d9:Math.max(0,Math.min(1,v9))};
  var tt9=g9('标题').replace(/^[「『"“']+|[」』"”']+$/g,'').slice(0,40)||('通话记忆 · '+aN+' · '+ds);
  var mid='';
- var data={title:tt9,summary:sm,content:body9.slice(0,3000),source:'语音通话',sourceId:msgId,eventTime:(end&&+end.timestamp>0)?+end.timestamp:0,domain:dm9,tags:tg9,valence:nm9('效价',0.5),arousal:nm9('唤醒度',0.3),importance:Math.max(1,Math.min(10,parseInt(g9('重要性'))||6)),resolved:g9('是否已解决')?g9('是否已解决').indexOf('是')>=0:false,visibility:'only',visibleTo:[fid],wlogN:((gen&&T.c&&gen.id!==T.c.id)?('执笔：'+String(gen.nickname||gen.model||'')):''),createdBy:fid,createdByName:aN};
+ var data={title:tt9,summary:sm,content:body9,source:'语音通话',sourceId:msgId,eventTime:(end&&+end.timestamp>0)?+end.timestamp:0,domain:dm9,tags:tg9,valence:nm9('效价',0.5),arousal:nm9('唤醒度',0.3),importance:Math.max(1,Math.min(10,parseInt(g9('重要性'))||6)),resolved:g9('是否已解决')?g9('是否已解决').indexOf('是')>=0:false,visibility:'only',visibleTo:[fid],wlogN:((gen&&T.c&&gen.id!==T.c.id)?('执笔：'+String(gen.nickname||gen.model||'')):''),createdBy:fid,createdByName:aN};
  if(typeof quickCreateMemory==='function')mid=await quickCreateMemory(data);
  else{var rec=Object.assign({id:'mem_'+Date.now()+'_'+Math.floor(Math.random()*10000),rawSource:'语音通话',pinned:false,visibleTo:[],excludeFrom:[],activationCount:0,created:Date.now(),lastActivated:Date.now(),editedByUser:false},data);delete rec.source;_memNormD(rec);await dbPut('memories',rec);mid=rec.id}
  end.memSaved=mid||true;try{await dbPut('chatMessages',end)}catch(e){}
@@ -31353,7 +31461,7 @@ function dataUrlBlob(u){u=String(u||'');var m=/^data:([^;,]*)(;base64)?,(.*)$/s.
 async function usage(){var rows=[];try{rows=await M.all()}catch(e){}var o={n:0,size:0};rows.forEach(function(r){if(r&&r.kind!=='theme'){o.n++;o.size+=r.size||(r.blob&&r.blob.size)||0}});return o}
 function refreshCards(){try{D.querySelectorAll('.vg-photo[data-vid]').forEach(function(el){M.get(el.getAttribute('data-vid')).then(function(r){el.classList.toggle('vg-gone',!(r&&r.blob))}).catch(function(){})})}catch(e){}}
 async function importMedia(list){var n=0;list=Array.isArray(list)?list:[];for(var i=0;i<list.length;i++){var o=list[i];if(!(o&&o.id&&o.data))continue;if(o.kind&&o.kind!=='video')continue;/* 手机端主题方案的背景图（kind:theme）电脑端用不上，不收 */var b=null;try{b=dataUrlBlob(o.data)}catch(e){}if(!b)continue;var rec={};Object.keys(o).forEach(function(k){if(k!=='data')rec[k]=o[k]});rec.blob=b;rec.mime=rec.mime||b.type;rec.size=b.size;rec.kind='video';try{await M.put(rec);n++}catch(e){}list[i]=null}refreshCards();return n}
-async function exportMedia(){var rows=[];try{rows=await M.all()}catch(e){}var out=[];for(var i=0;i<rows.length;i++){var r=rows[i];if(!(r&&r.blob)||r.kind==='theme')continue;var o={};Object.keys(r).forEach(function(k){if(k!=='blob')o[k]=r[k]});try{o.data=await blobDataUrl(r.blob)}catch(e){continue}out.push(o)}return out}
+async function exportMedia(strict){/* v231：strict 时读不出来就抛 */var rows=[];try{rows=await M.all()}catch(e){if(strict)throw e}var out=[];for(var i=0;i<rows.length;i++){var r=rows[i];if(!(r&&r.blob)||r.kind==='theme')continue;var o={};Object.keys(r).forEach(function(k){if(k!=='blob')o[k]=r[k]});try{o.data=await blobDataUrl(r.blob)}catch(e){if(strict)throw e;continue}out.push(o)}return out}
 async function clearAll(silent){try{await M.clear()}catch(e){}refreshCards();if(!silent)tst('本机视频已清空')}
 async function clearUI(){var u=await usage();if(!u.n){tst('这台电脑上还没有导入过视频');return}if(!await ibConfirmX('⚠ 清空这台电脑上的视频？\n\n共 '+u.n+' 段 · '+mb(u.size)+' MB。只删这台电脑的本机媒体库；聊天里的视频卡片仍在（留封面与提示词），手机上的视频不受影响。'))return;await clearAll(true);tst('已清空本机视频')}
 function exportRow(bd){try{if(!bd||$('io-media'))return;var w=D.createElement('label');w.className='io-media-row';w.innerHTML='<input type="checkbox" id="io-media"><span>连本机媒体库一起导出<i id="io-media-sz">（读取中…）</i></span>';bd.appendChild(w);usage().then(function(u){var z=$('io-media-sz');if(z)z.textContent=u.n?('（视频 '+u.n+' 段 · '+mb(u.size)+' MB；体积大，默认不勾。格式与手机端一致，两端都能导入）'):'（这台电脑上还没有视频）';if(!u.n){var c=$('io-media');if(c)c.disabled=true}})}catch(e){}}
